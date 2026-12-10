@@ -234,10 +234,11 @@ def delete_stale_archives(output_prefix: str, keep_filename: str) -> None:
 # ---------------------------------------------------------------------------
 
 AUTO_ZOOM_FLOOR = 12
-# In auto-zoom mode, zoom levels tippecanoe may add beyond its guess while tiles at the
-# top zoom are still too big. Capped, so very dense data can't grow the archive (and the
-# run time) without bound.
-AUTO_ZOOM_EXTEND_MAX = 2
+# No --extend-zooms-if-still-dropping(-maximum): in tippecanoe 2.72 either flag stores
+# geometry at full precision and writes every feature into the next zoom's temp files
+# even at the top zoom (main.cpp:3791, tile.cpp:443), whether or not a zoom is added.
+# On world-wide polygons (the Natural Earth sample, z12 floor) that blew up the run.
+# Dropped top-zoom features are reported as manifest warnings instead.
 
 def tippecanoe_command(args, output_path: str, extracted: list, project_name: str) -> list:
     cmd = [
@@ -257,10 +258,7 @@ def tippecanoe_command(args, output_path: str, extracted: list, project_name: st
         # -zg alone picks very low zooms for sparse data (65 castles → z3), and
         # overzoomed z3 tiles place points ~1 km off. Floor the guess at z12; -Bg sets
         # the base zoom to the real guess so sparse points aren't thinned out below z12.
-        # --drop-densest-as-needed also drops features from top-zoom tiles that are too
-        # big, and those never appear at any zoom; adding a zoom or two keeps them.
-        cmd.extend(["-zg", f"--smallest-maximum-zoom-guess={AUTO_ZOOM_FLOOR}", "-Bg",
-                    f"--extend-zooms-if-still-dropping-maximum={AUTO_ZOOM_EXTEND_MAX}"])
+        cmd.extend(["-zg", f"--smallest-maximum-zoom-guess={AUTO_ZOOM_FLOOR}", "-Bg"])
     else:
         cmd.extend(["-z", str(args.max_zoom)])
     if args.simplification is not None:
