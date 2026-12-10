@@ -83,26 +83,29 @@ export function translateToGLStyle(
 
   if (geometry === 'polygon') {
     // Hatched classes draw their lines from a pattern image with no background, as
-    // QGIS's line pattern fill does; the others keep a plain fill.
-    const hatched = classFilter(style, attr, r => r.hatch !== 'solid');
-    if (hatched !== true) {
+    // QGIS's line pattern fill does; the others keep a plain fill. Each pattern gets
+    // its own layer with a fixed fill-pattern: QGIS's GL converter turns only a fixed
+    // pattern into a raster fill, not one chosen by an expression.
+    const solid = classFilter(style, attr, r => r.hatch === 'solid');
+    if (solid !== false) {
       layers.push({
-        ...base('fill', 'fill', negate(hatched)),
+        ...base('fill', 'fill', solid),
         paint: {
           'fill-color': colorExpression(style, attr),
           'fill-opacity': numberExpression(style, 'fillOpacity', 0.5, attr),
         },
       });
     }
-    if (hatched !== false) {
+    hatchImages(style).forEach((id, i) => {
       layers.push({
-        ...base('hatch', 'fill', hatched),
+        ...base(i === 0 ? 'hatch' : `hatch-${i + 1}`, 'fill',
+          classFilter(style, attr, r => r.hatch !== 'solid' && imageId(hatchSpec(r)) === id)),
         paint: {
-          'fill-pattern': classify(style, attr, r => (r.hatch === 'solid' ? '' : imageId(hatchSpec(r)))),
+          'fill-pattern': id,
           'fill-opacity': numberExpression(style, 'fillOpacity', 0.5, attr),
         },
       });
-    }
+    });
     if (style.showOutline !== false) {
       layers.push({
         ...base('outline', 'line'),
@@ -124,11 +127,12 @@ export function translateToGLStyle(
     });
   } else {
     // Circles stay circle layers; squares, triangles and stars are sprite images.
+    const circles = classFilter(style, attr, r => r.shape === 'circle');
     const shaped = classFilter(style, attr, r => r.shape !== 'circle');
-    if (shaped !== true) {
+    if (circles !== false) {
       const outline = resolve(style);
       layers.push({
-        ...base('point', 'circle', negate(shaped)),
+        ...base('point', 'circle', circles),
         paint: {
           'circle-color': colorExpression(style, attr),
           'circle-radius': numberExpression(style, 'pointSize', 5, attr),
@@ -295,16 +299,30 @@ function classify(style: LayerStyle, attr: (id: string) => string, output: (r: R
   return expression;
 }
 
-/** A filter for the features whose class passes `test`: true or false when all agree. */
+/**
+ * A filter for the features whose class passes `test`: true or false when all agree.
+ * Written in forms QGIS's GL converter reads too (checked with QGIS 4.0.3): it drops
+ * ['!', ['match', …]] and loses the attribute of a ['match', ['to-string', …]] filter,
+ * but converts ['in', …], ['!', ['in', …]] and ['case', …]. Categorized: the codes
+ * whose result differs from the unclassified features'. Graduated: the class case.
+ */
 function classFilter(style: LayerStyle, attr: (id: string) => string, test: (r: Resolved) => boolean): any {
   const results = [test(resolve(style)), ...classList(style).map(c => test(resolve(style, c)))];
   if (results.every(Boolean)) return true;
   if (!results.some(Boolean)) return false;
-  return classify(style, attr, r => test(r));
+  if (style.type === 'graduated') return classify(style, attr, r => test(r));
+  const others = test(resolve(style));
+  const codes = categories(style).filter(([, cat]) => test(resolve(style, cat)) !== others).map(([code]) => code);
+  const listed = ['in', ['to-string', ['get', attr(style.propertyId!)]], ['literal', codes]];
+  return others ? ['!', listed] : listed;
 }
 
-function negate(filter: any): any {
-  return filter === true || filter === false ? !filter : ['!', filter];
+/** The hatch images of a polygon style's classes (the unclassified symbol first), once each. */
+function hatchImages(style: LayerStyle): string[] {
+  const ids = [resolve(style), ...classList(style).map(c => resolve(style, c))]
+    .filter(r => r.hatch !== 'solid')
+    .map(r => imageId(hatchSpec(r)));
+  return [...new Set(ids)];
 }
 
 function colorExpression(style: LayerStyle, attr: (id: string) => string): any {

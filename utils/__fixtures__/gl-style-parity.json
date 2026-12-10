@@ -863,6 +863,11 @@
                       "id": "c2",
                       "code": "farm",
                       "label": "Farmland"
+                    },
+                    {
+                      "id": "c3",
+                      "code": "wetland",
+                      "label": "Wetland"
                     }
                   ]
                 }
@@ -880,6 +885,11 @@
                 },
                 "farm": {
                   "color": "#ca8a04"
+                },
+                "wetland": {
+                  "color": "#0891b2",
+                  "hatchStyle": "horizontal",
+                  "hatchSpacing": 4
                 }
               }
             }
@@ -912,6 +922,13 @@
                   "lower": 0,
                   "upper": 1000,
                   "color": "#fca5a5"
+                },
+                {
+                  "lower": 100000,
+                  "upper": 1000000,
+                  "color": "#7f1d1d",
+                  "label": "Huge",
+                  "hatchStyle": "vertical"
                 }
               ]
             }
@@ -1020,7 +1037,7 @@
           "filter": [
             "!",
             [
-              "match",
+              "in",
               [
                 "to-string",
                 [
@@ -1028,11 +1045,13 @@
                   "use"
                 ]
               ],
-              "forest",
-              true,
-              "farm",
-              false,
-              false
+              [
+                "literal",
+                [
+                  "forest",
+                  "wetland"
+                ]
+              ]
             ]
           ],
           "paint": {
@@ -1049,6 +1068,8 @@
               "#166534",
               "farm",
               "#ca8a04",
+              "wetland",
+              "#0891b2",
               "#999999"
             ],
             "fill-opacity": [
@@ -1064,6 +1085,8 @@
               0.5,
               "farm",
               0.5,
+              "wetland",
+              0.5,
               0.5
             ]
           }
@@ -1074,7 +1097,7 @@
           "source": "waystones-tiles",
           "source-layer": "land_use",
           "filter": [
-            "match",
+            "in",
             [
               "to-string",
               [
@@ -1082,28 +1105,15 @@
                 "use"
               ]
             ],
-            "forest",
-            true,
-            "farm",
-            false,
-            false
+            [
+              "literal",
+              [
+                "forest"
+              ]
+            ]
           ],
           "paint": {
-            "fill-pattern": [
-              "match",
-              [
-                "to-string",
-                [
-                  "get",
-                  "use"
-                ]
-              ],
-              "forest",
-              "ws-bdiagonal-6-1-166534",
-              "farm",
-              "",
-              ""
-            ],
+            "fill-pattern": "ws-bdiagonal-6-1-166534",
             "fill-opacity": [
               "match",
               [
@@ -1117,6 +1127,50 @@
               0.5,
               "farm",
               0.5,
+              "wetland",
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "id": "l-landuse-hatch-2",
+          "type": "fill",
+          "source": "waystones-tiles",
+          "source-layer": "land_use",
+          "filter": [
+            "in",
+            [
+              "to-string",
+              [
+                "get",
+                "use"
+              ]
+            ],
+            [
+              "literal",
+              [
+                "wetland"
+              ]
+            ]
+          ],
+          "paint": {
+            "fill-pattern": "ws-horizontal-4-1-0891b2",
+            "fill-opacity": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "use"
+                ]
+              ],
+              "forest",
+              0.5,
+              "farm",
+              0.5,
+              "wetland",
+              0.5,
               0.5
             ]
           }
@@ -1126,6 +1180,70 @@
           "type": "fill",
           "source": "waystones-tiles",
           "source-layer": "population",
+          "filter": [
+            "case",
+            [
+              "!",
+              [
+                "has",
+                "population"
+              ]
+            ],
+            true,
+            [
+              "<",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              0
+            ],
+            true,
+            [
+              "<=",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              1000
+            ],
+            true,
+            [
+              "<=",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              100000
+            ],
+            true,
+            [
+              "<=",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              1000000
+            ],
+            false,
+            true
+          ],
           "paint": {
             "fill-color": [
               "case",
@@ -1176,6 +1294,19 @@
                 100000
               ],
               "#b91c1c",
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000000
+              ],
+              "#7f1d1d",
               "#eeeeee"
             ],
             "fill-opacity": [
@@ -1227,6 +1358,156 @@
                 100000
               ],
               0.9,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000000
+              ],
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "id": "l-pop-hatch",
+          "type": "fill",
+          "source": "waystones-tiles",
+          "source-layer": "population",
+          "filter": [
+            "case",
+            [
+              "!",
+              [
+                "has",
+                "population"
+              ]
+            ],
+            false,
+            [
+              "<",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              0
+            ],
+            false,
+            [
+              "<=",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              1000
+            ],
+            false,
+            [
+              "<=",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              100000
+            ],
+            false,
+            [
+              "<=",
+              [
+                "to-number",
+                [
+                  "get",
+                  "population"
+                ],
+                -1
+              ],
+              1000000
+            ],
+            true,
+            false
+          ],
+          "paint": {
+            "fill-pattern": "ws-vertical-6-1-7f1d1d",
+            "fill-opacity": [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "population"
+                ]
+              ],
+              0.7,
+              [
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                0
+              ],
+              0.7,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000
+              ],
+              0.7,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                100000
+              ],
+              0.9,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000000
+              ],
+              0.7,
               0.7
             ]
           }
@@ -1286,6 +1567,19 @@
                 100000
               ],
               "#b91c1c",
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000000
+              ],
+              "#7f1d1d",
               "#eeeeee"
             ],
             "line-width": [
@@ -1335,6 +1629,19 @@
                   -1
                 ],
                 100000
+              ],
+              1,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000000
               ],
               1,
               1
@@ -1388,6 +1695,19 @@
                 100000
               ],
               1,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000000
+              ],
+              1,
               1
             ]
           }
@@ -1437,7 +1757,7 @@
           "filter": [
             "!",
             [
-              "match",
+              "in",
               [
                 "to-string",
                 [
@@ -1445,11 +1765,12 @@
                   "kind"
                 ]
               ],
-              "1",
-              true,
-              "2",
-              false,
-              false
+              [
+                "literal",
+                [
+                  "1"
+                ]
+              ]
             ]
           ],
           "paint": {
@@ -1508,7 +1829,7 @@
           "source": "waystones-tiles",
           "source-layer": "sites",
           "filter": [
-            "match",
+            "in",
             [
               "to-string",
               [
@@ -1516,11 +1837,12 @@
                 "kind"
               ]
             ],
-            "1",
-            true,
-            "2",
-            false,
-            false
+            [
+              "literal",
+              [
+                "1"
+              ]
+            ]
           ],
           "layout": {
             "icon-image": [
@@ -1589,6 +1911,20 @@
           "spacing": 6,
           "thickness": 1
         },
+        "ws-horizontal-4-1-0891b2": {
+          "kind": "hatch",
+          "hatch": "horizontal",
+          "color": "#0891b2",
+          "spacing": 4,
+          "thickness": 1
+        },
+        "ws-vertical-6-1-7f1d1d": {
+          "kind": "hatch",
+          "hatch": "vertical",
+          "color": "#7f1d1d",
+          "spacing": 6,
+          "thickness": 1
+        },
         "ws-star-7-e11d48-ffffff-1": {
           "kind": "shape",
           "shape": "star",
@@ -1634,6 +1970,11 @@
             {
               "label": "Farmland",
               "color": "#ca8a04"
+            },
+            {
+              "label": "Wetland",
+              "color": "#0891b2",
+              "hatch": "horizontal"
             }
           ]
         },
@@ -1650,6 +1991,11 @@
             {
               "label": "Large",
               "color": "#b91c1c"
+            },
+            {
+              "label": "Huge",
+              "color": "#7f1d1d",
+              "hatch": "vertical"
             }
           ]
         },
