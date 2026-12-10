@@ -9,13 +9,18 @@ interface GraduatedStyleEditorProps {
   st: Record<string, string>;
   /** Theme classes from LayerStyleEditor. */
   cls: Record<string, string>;
+  /** Index of the class the preview draws, and a callback when a class row is touched. */
+  active?: number;
+  onActivate?: (index: number) => void;
+  /** DOM id for a class row, so the preview's legend can scroll to it. */
+  rowId?: (index: number) => string;
 }
 
 /**
  * Graduated renderer: a numeric field and its classes. The editor has no data, so
  * min and max for the equal-interval helper are typed in.
  */
-const GraduatedStyleEditor: React.FC<GraduatedStyleEditorProps> = ({ layer, onUpdate, st, cls }) => {
+const GraduatedStyleEditor: React.FC<GraduatedStyleEditorProps> = ({ layer, onUpdate, st, cls, active, onActivate, rowId }) => {
   const style = layer.style;
   const classes = style.graduatedClasses ?? [];
   const numericProps = layer.properties.filter(p =>
@@ -86,7 +91,13 @@ const GraduatedStyleEditor: React.FC<GraduatedStyleEditorProps> = ({ layer, onUp
           <div className="space-y-2">
             <span className={microLabel}>{st.graduatedClasses || 'Classes'}</span>
             {classes.map((c, i) => (
-              <div key={i} className={`grid grid-cols-[2rem_1fr_1fr_2fr_1.5rem] gap-2 items-center p-2 rounded-xl border ${cls.categorizedItem}`}>
+              <div
+                key={i}
+                id={rowId?.(i)}
+                onFocusCapture={() => onActivate?.(i)}
+                onPointerDownCapture={() => onActivate?.(i)}
+                className={`grid grid-cols-[2rem_1fr_1fr_2fr_1.5rem] gap-2 items-center p-2 rounded-xl border ${cls.categorizedItem} ${active === i ? 'ring-2 ring-indigo-400' : ''}`}
+              >
                 <input type="color" value={c.color || '#6366F1'} onChange={e => updateClass(i, { color: e.target.value })} className="w-8 h-8 rounded-lg bg-transparent border-none cursor-pointer" />
                 <input type="number" aria-label={st.classLower || 'From'} placeholder={st.classLower || 'From'} value={c.lower}
                   onChange={e => updateClass(i, { lower: Number(e.target.value) })} className={numberInput} />

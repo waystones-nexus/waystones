@@ -1,11 +1,20 @@
 import React from 'react';
 import type { Translations } from '../i18n/index';
 import { Zap } from 'lucide-react';
-import { Layer } from '../types';
+import { DataModel, Layer } from '../types';
+import { glLegend } from '../utils/styleTranslator';
+import LegendSwatch from './LegendSwatch';
+
+/** The class being edited: a category code, or an index into style.graduatedClasses. */
+export type ActiveClass = { kind: 'category'; code: string } | { kind: 'graduated'; index: number };
 
 interface StylePreviewProps {
   layer: Layer;
   t: Translations;
+  /** Draw this class; without it, or when it no longer exists, the first class. */
+  active?: ActiveClass;
+  /** Called when a legend row is clicked. */
+  onSelect?: (active: ActiveClass) => void;
 }
 
 const getDashArray = (type: string, width: number) => {
@@ -20,10 +29,10 @@ const getDashArray = (type: string, width: number) => {
   }
 };
 
-const StylePreview: React.FC<StylePreviewProps> = ({ layer, t }) => {
+const StylePreview: React.FC<StylePreviewProps> = ({ layer, t, active, onSelect }) => {
   if (!layer) return null;
   const style = layer.style;
-  
+
   // Base properties
   let color = style.simpleColor || '#6366F1';
   let fillOpacity = style.fillOpacity !== undefined ? style.fillOpacity : 0.5;
@@ -31,50 +40,59 @@ const StylePreview: React.FC<StylePreviewProps> = ({ layer, t }) => {
   let lineOpacity = style.lineOpacity !== undefined ? style.lineOpacity : 1;
   let lineWidth = style.lineWidth || 2;
   let pointSize = style.pointSize || 8;
+  let pointShape = style.pointIcon || 'circle';
   let lineDash = style.lineDash || 'solid';
   let hatchStyle = style.hatchStyle || 'solid';
   let hatchSpacing = style.hatchSpacing || 6;
   let hatchThickness = style.hatchThickness || 1;
   const showOutline = style.showOutline !== false;
 
-  // Categorized overrides
-  if (style.type === 'categorized') {
-    const settings = style.categorizedSettings || {};
-    const firstCode = Object.keys(settings)[0];
-    if (firstCode) {
-      const cat = settings[firstCode];
-      color = cat.color || style.categorizedColors?.[firstCode] || color;
-      if (cat.fillOpacity !== undefined) fillOpacity = cat.fillOpacity;
-      if (cat.pointOpacity !== undefined) pointOpacity = cat.pointOpacity;
-      if (cat.lineOpacity !== undefined) lineOpacity = cat.lineOpacity;
-      if (cat.lineWidth !== undefined) lineWidth = cat.lineWidth;
-      if (cat.pointSize !== undefined) pointSize = cat.pointSize;
-      if (cat.lineDash) lineDash = cat.lineDash;
-      if (cat.hatchStyle) hatchStyle = cat.hatchStyle;
-      if (cat.hatchSpacing !== undefined) hatchSpacing = cat.hatchSpacing;
-      if (cat.hatchThickness !== undefined) hatchThickness = cat.hatchThickness;
-    } else if (style.categorizedColors) {
-      const firstLegacyCode = Object.keys(style.categorizedColors)[0];
-      if (firstLegacyCode) {
-        color = style.categorizedColors[firstLegacyCode];
-      }
+  // The legend lists every class in the order the map's legend uses (styleTranslator's
+  // categories() and graduatedClasses()); `keys` says which class each row is.
+  const legend = glLegend({ layers: [layer] } as unknown as DataModel)[0];
+  let keys: ActiveClass[] = [];
+  let cls: Record<string, any> | undefined;
+  let drawn: ActiveClass | undefined;
+  if (style.type === 'categorized' && style.propertyId) {
+    const settings: Record<string, any> = style.categorizedSettings || {};
+    const legacy = style.categorizedColors || {};
+    const codes = [...new Set([...Object.keys(settings), ...Object.keys(legacy)])];
+    keys = codes.map(code => ({ kind: 'category' as const, code }));
+    const code = active?.kind === 'category' ? active.code : codes[0];
+    if (code !== undefined) {
+      cls = { ...settings[code], color: settings[code]?.color || legacy[code] || '#6366F1' };
+      drawn = { kind: 'category', code };
+    }
+  } else if (style.type === 'graduated' && style.propertyId) {
+    const classes = style.graduatedClasses ?? [];
+    const order = classes.map((c, i) => ({ i, lower: Number(c.lower), upper: Number(c.upper) }))
+      .filter(c => Number.isFinite(c.lower) && Number.isFinite(c.upper))
+      .sort((a, b) => a.lower - b.lower)
+      .map(c => c.i);
+    keys = order.map(index => ({ kind: 'graduated' as const, index }));
+    const index = active?.kind === 'graduated' && classes[active.index] ? active.index : order[0];
+    if (index !== undefined) {
+      cls = classes[index];
+      drawn = { kind: 'graduated', index };
     }
   }
-
-  // Graduated: the drawing shows the first class; the strip below shows them all.
-  const gradClasses = style.type === 'graduated'
-    ? [...(style.graduatedClasses ?? [])].sort((a, b) => a.lower - b.lower)
-    : [];
-  if (gradClasses[0]) {
-    const c = gradClasses[0];
-    color = c.color || color;
-    if (c.fillOpacity !== undefined) fillOpacity = c.fillOpacity;
-    if (c.pointOpacity !== undefined) pointOpacity = c.pointOpacity;
-    if (c.lineOpacity !== undefined) lineOpacity = c.lineOpacity;
-    if (c.lineWidth !== undefined) lineWidth = c.lineWidth;
-    if (c.pointSize !== undefined) pointSize = c.pointSize;
-    if (c.hatchStyle) hatchStyle = c.hatchStyle;
+  const isDrawn = (k: ActiveClass) =>
+    k.kind === 'category' ? drawn?.kind === 'category' && drawn.code === k.code
+      : drawn?.kind === 'graduated' && drawn.index === k.index;
+  if (cls) {
+    if (cls.color) color = cls.color;
+    if (cls.fillOpacity !== undefined) fillOpacity = cls.fillOpacity;
+    if (cls.pointOpacity !== undefined) pointOpacity = cls.pointOpacity;
+    if (cls.lineOpacity !== undefined) lineOpacity = cls.lineOpacity;
+    if (cls.lineWidth !== undefined) lineWidth = cls.lineWidth;
+    if (cls.pointSize !== undefined) pointSize = cls.pointSize;
+    if (cls.pointIcon) pointShape = cls.pointIcon;
+    if (cls.lineDash) lineDash = cls.lineDash;
+    if (cls.hatchStyle) hatchStyle = cls.hatchStyle;
+    if (cls.hatchSpacing !== undefined) hatchSpacing = cls.hatchSpacing;
+    if (cls.hatchThickness !== undefined) hatchThickness = cls.hatchThickness;
   }
+  const entries = legend && legend.entries.length > 1 && legend.entries.length === keys.length ? legend.entries : [];
 
   const isPoint = layer.geometryType.includes('Point');
   const isLine = layer.geometryType.includes('LineString');
@@ -130,10 +148,10 @@ const StylePreview: React.FC<StylePreviewProps> = ({ layer, t }) => {
         )}
         {(isPoint || isCollection) && (
           <g transform={isCollection ? "translate(35,35) scale(0.3)" : ""} opacity={pointOpacity}>
-            {style.pointIcon === 'circle' && <circle cx="50" cy="50" r={pointSize} fill={color} />}
-            {style.pointIcon === 'square' && <rect x={50 - pointSize} y={50 - pointSize} width={pointSize * 2} height={pointSize * 2} fill={color} />}
-            {style.pointIcon === 'triangle' && <path d={`M 50 ${50 - (pointSize + 2)} L ${50 + (pointSize + 2)} ${50 + (pointSize + 2)} L ${50 - (pointSize + 2)} ${50 + (pointSize + 2)} Z`} fill={color} />}
-            {style.pointIcon === 'star' && <path d="M 50 35 L 53.09 43.1 L 62.36 43.1 L 54.81 48.2 L 57.9 56.3 L 50 51.2 L 42.1 56.3 L 45.19 48.2 L 37.64 43.1 L 46.91 43.1 Z" fill={color} transform={`translate(50, 50) scale(${pointSize / 8}) translate(-50, -50)`} />}
+            {pointShape === 'circle' && <circle cx="50" cy="50" r={pointSize} fill={color} />}
+            {pointShape === 'square' && <rect x={50 - pointSize} y={50 - pointSize} width={pointSize * 2} height={pointSize * 2} fill={color} />}
+            {pointShape === 'triangle' && <path d={`M 50 ${50 - (pointSize + 2)} L ${50 + (pointSize + 2)} ${50 + (pointSize + 2)} L ${50 - (pointSize + 2)} ${50 + (pointSize + 2)} Z`} fill={color} />}
+            {pointShape === 'star' && <path d="M 50 35 L 53.09 43.1 L 62.36 43.1 L 54.81 48.2 L 57.9 56.3 L 50 51.2 L 42.1 56.3 L 45.19 48.2 L 37.64 43.1 L 46.91 43.1 Z" fill={color} transform={`translate(50, 50) scale(${pointSize / 8}) translate(-50, -50)`} />}
           </g>
         )}
         {style.labelSettings?.enabled && (
@@ -203,10 +221,25 @@ const StylePreview: React.FC<StylePreviewProps> = ({ layer, t }) => {
         )}
       </svg>
 
-      {gradClasses.length > 0 && (
-        <div className="absolute bottom-3 left-3 right-3 flex h-2 rounded-full overflow-hidden" title={gradClasses.map(c => c.label || `${c.lower} – ${c.upper}`).join(' · ')}>
-          {gradClasses.map((c, i) => <div key={i} className="flex-1" style={{ background: c.color || style.simpleColor }} />)}
-        </div>
+      {entries.length > 0 && (
+        <ul className="mt-3 w-full max-h-32 overflow-y-auto custom-scrollbar space-y-1">
+          {entries.map((e, i) => {
+            const current = isDrawn(keys[i]);
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => onSelect?.(keys[i])}
+                  aria-pressed={current}
+                  className={`w-full flex items-center gap-2 px-1.5 py-0.5 rounded-md text-left text-[10px] font-bold transition-colors ${current ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100'}`}
+                >
+                  <LegendSwatch entry={e} geometry={legend!.geometry} />
+                  <span className="truncate" title={e.label}>{e.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );
