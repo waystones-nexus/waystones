@@ -1,6 +1,6 @@
 {
   "_about": [
-    "Expected MapLibre GL layers for Waystones layer styles (source id 'waystones-tiles').",
+    "Expected MapLibre GL layers, sprite images and legend for Waystones layer styles (source id 'waystones-tiles').",
     "Byte-identical copies live in waystones (utils/__fixtures__/) and waystones-cloud",
     "(lib/provisioner/__fixtures__/); both repos' translators are tested against it.",
     "Change the translator and this file in both repos together."
@@ -388,8 +388,8 @@
               "Noto Sans Bold"
             ],
             "text-size": 14,
-            "text-anchor": "top",
-            "symbol-placement": "line"
+            "symbol-placement": "line",
+            "text-max-angle": 15
           },
           "paint": {
             "text-color": "#111111",
@@ -464,8 +464,8 @@
               "Noto Sans Bold"
             ],
             "text-size": 12,
-            "text-anchor": "center",
-            "symbol-placement": "line"
+            "symbol-placement": "line",
+            "text-max-angle": 15
           },
           "paint": {
             "text-color": "#000000",
@@ -485,6 +485,94 @@
             "circle-stroke-width": 1,
             "circle-stroke-color": "#ffffff"
           }
+        }
+      ],
+      "expectedImages": {},
+      "expectedLegend": [
+        {
+          "layerId": "l-poi",
+          "sourceLayer": "points_of_interest",
+          "title": "Points of Interest",
+          "geometry": "point",
+          "entries": [
+            {
+              "label": "b",
+              "color": "#654321",
+              "shape": "circle"
+            },
+            {
+              "label": "a",
+              "color": "#123456",
+              "shape": "circle"
+            }
+          ]
+        },
+        {
+          "layerId": "l-parcels",
+          "sourceLayer": "parcels",
+          "title": "Parcels",
+          "geometry": "polygon",
+          "entries": [
+            {
+              "label": "1",
+              "color": "#ff0000"
+            },
+            {
+              "label": "2",
+              "color": "#00ff00"
+            }
+          ]
+        },
+        {
+          "layerId": "l-parcels2",
+          "sourceLayer": "parcels_2",
+          "title": "parcels!",
+          "geometry": "polygon",
+          "entries": [
+            {
+              "label": "",
+              "color": "#abcdef"
+            }
+          ]
+        },
+        {
+          "layerId": "l-roads",
+          "sourceLayer": "roads",
+          "title": "Roads",
+          "geometry": "line",
+          "entries": [
+            {
+              "label": "",
+              "color": "#1d4ed8",
+              "dash": "dashed"
+            }
+          ]
+        },
+        {
+          "layerId": "l-mapped",
+          "sourceLayer": "streets",
+          "title": "Streets",
+          "geometry": "line",
+          "entries": [
+            {
+              "label": "main",
+              "color": "#dc2626",
+              "dash": "dash-dot"
+            }
+          ]
+        },
+        {
+          "layerId": "l-empty",
+          "sourceLayer": "empty_cats",
+          "title": "Empty Cats",
+          "geometry": "point",
+          "entries": [
+            {
+              "label": "",
+              "color": "#ff00ff",
+              "shape": "circle"
+            }
+          ]
         }
       ]
     },
@@ -544,6 +632,22 @@
               2
             ]
           }
+        }
+      ],
+      "expectedImages": {},
+      "expectedLegend": [
+        {
+          "layerId": "l-lakes",
+          "sourceLayer": "lakes",
+          "title": "Lakes",
+          "geometry": "polygon",
+          "entries": [
+            {
+              "label": "",
+              "color": "#0ea5e9",
+              "dash": "dotted"
+            }
+          ]
         }
       ]
     },
@@ -683,14 +787,914 @@
               "Noto Sans Bold"
             ],
             "text-size": 11,
-            "text-anchor": "top",
-            "symbol-placement": "point"
+            "symbol-placement": "point",
+            "text-anchor": "center"
           },
           "paint": {
             "text-color": "#000000",
             "text-halo-color": "transparent",
             "text-halo-width": 0
           }
+        }
+      ],
+      "expectedImages": {},
+      "expectedLegend": [
+        {
+          "layerId": "buildings",
+          "sourceLayer": "buildings",
+          "title": "buildings",
+          "geometry": "polygon",
+          "entries": [
+            {
+              "label": "10",
+              "color": "#f59e0b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "advanced-styles",
+      "excludedLayerIds": [],
+      "model": {
+        "name": "Advanced",
+        "renderingOrder": [
+          "l-zones",
+          "l-landuse",
+          "l-pop",
+          "l-rivers",
+          "l-sites",
+          "l-wells"
+        ],
+        "layers": [
+          {
+            "id": "l-zones",
+            "name": "Zones",
+            "geometryType": "Polygon",
+            "properties": [],
+            "style": {
+              "type": "simple",
+              "simpleColor": "#1d4ed8",
+              "fillOpacity": 0.6,
+              "hatchStyle": "cross",
+              "hatchSpacing": 8,
+              "hatchThickness": 1.5
+            }
+          },
+          {
+            "id": "l-landuse",
+            "name": "Land use",
+            "geometryType": "MultiPolygon",
+            "properties": [
+              {
+                "id": "p-use",
+                "name": "use",
+                "title": "Use",
+                "fieldType": {
+                  "kind": "codelist",
+                  "mode": "inline",
+                  "values": [
+                    {
+                      "id": "c1",
+                      "code": "forest",
+                      "label": "Forest"
+                    },
+                    {
+                      "id": "c2",
+                      "code": "farm",
+                      "label": "Farmland"
+                    }
+                  ]
+                }
+              }
+            ],
+            "style": {
+              "type": "categorized",
+              "simpleColor": "#999999",
+              "propertyId": "p-use",
+              "showOutline": false,
+              "categorizedSettings": {
+                "forest": {
+                  "color": "#166534",
+                  "hatchStyle": "b_diagonal"
+                },
+                "farm": {
+                  "color": "#ca8a04"
+                }
+              }
+            }
+          },
+          {
+            "id": "l-pop",
+            "name": "Population",
+            "geometryType": "Polygon",
+            "properties": [
+              {
+                "id": "p-pop",
+                "name": "population",
+                "title": "Population"
+              }
+            ],
+            "style": {
+              "type": "graduated",
+              "simpleColor": "#eeeeee",
+              "propertyId": "p-pop",
+              "fillOpacity": 0.7,
+              "graduatedClasses": [
+                {
+                  "lower": 1000,
+                  "upper": 100000,
+                  "color": "#b91c1c",
+                  "label": "Large",
+                  "fillOpacity": 0.9
+                },
+                {
+                  "lower": 0,
+                  "upper": 1000,
+                  "color": "#fca5a5"
+                }
+              ]
+            }
+          },
+          {
+            "id": "l-rivers",
+            "name": "Rivers",
+            "geometryType": "LineString",
+            "properties": [
+              {
+                "id": "p-rname",
+                "name": "name",
+                "title": "Name"
+              }
+            ],
+            "style": {
+              "type": "simple",
+              "simpleColor": "#0ea5e9",
+              "lineWidth": 2,
+              "minZoom": 8,
+              "maxZoom": 16,
+              "labelSettings": {
+                "enabled": true,
+                "propertyId": "p-rname",
+                "fontSize": 11,
+                "color": "#0c4a6e",
+                "fontFamily": "Arial",
+                "haloEnabled": false,
+                "haloSize": 1,
+                "haloColor": "#ffffff",
+                "placement": "curved",
+                "minZoom": 12
+              }
+            }
+          },
+          {
+            "id": "l-sites",
+            "name": "Sites",
+            "geometryType": "Point",
+            "properties": [
+              {
+                "id": "p-kind",
+                "name": "kind",
+                "title": "Kind"
+              }
+            ],
+            "style": {
+              "type": "categorized",
+              "simpleColor": "#64748b",
+              "propertyId": "p-kind",
+              "pointSize": 5,
+              "categorizedSettings": {
+                "1": {
+                  "color": "#e11d48",
+                  "pointIcon": "star",
+                  "pointSize": 7
+                },
+                "2": {
+                  "color": "#2563eb"
+                }
+              }
+            }
+          },
+          {
+            "id": "l-wells",
+            "name": "Wells",
+            "geometryType": "Point",
+            "properties": [],
+            "style": {
+              "type": "simple",
+              "simpleColor": "#0f766e",
+              "pointIcon": "square",
+              "pointSize": 4,
+              "pointOpacity": 0.8
+            }
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "l-zones-hatch",
+          "type": "fill",
+          "source": "waystones-tiles",
+          "source-layer": "zones",
+          "paint": {
+            "fill-pattern": "ws-cross-8-1.5-1d4ed8",
+            "fill-opacity": 0.6
+          }
+        },
+        {
+          "id": "l-zones-outline",
+          "type": "line",
+          "source": "waystones-tiles",
+          "source-layer": "zones",
+          "paint": {
+            "line-color": "#1d4ed8",
+            "line-width": 1,
+            "line-opacity": 1
+          }
+        },
+        {
+          "id": "l-landuse-fill",
+          "type": "fill",
+          "source": "waystones-tiles",
+          "source-layer": "land_use",
+          "filter": [
+            "!",
+            [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "use"
+                ]
+              ],
+              "forest",
+              true,
+              "farm",
+              false,
+              false
+            ]
+          ],
+          "paint": {
+            "fill-color": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "use"
+                ]
+              ],
+              "forest",
+              "#166534",
+              "farm",
+              "#ca8a04",
+              "#999999"
+            ],
+            "fill-opacity": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "use"
+                ]
+              ],
+              "forest",
+              0.5,
+              "farm",
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "id": "l-landuse-hatch",
+          "type": "fill",
+          "source": "waystones-tiles",
+          "source-layer": "land_use",
+          "filter": [
+            "match",
+            [
+              "to-string",
+              [
+                "get",
+                "use"
+              ]
+            ],
+            "forest",
+            true,
+            "farm",
+            false,
+            false
+          ],
+          "paint": {
+            "fill-pattern": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "use"
+                ]
+              ],
+              "forest",
+              "ws-bdiagonal-6-1-166534",
+              "farm",
+              "",
+              ""
+            ],
+            "fill-opacity": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "use"
+                ]
+              ],
+              "forest",
+              0.5,
+              "farm",
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "id": "l-pop-fill",
+          "type": "fill",
+          "source": "waystones-tiles",
+          "source-layer": "population",
+          "paint": {
+            "fill-color": [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "population"
+                ]
+              ],
+              "#eeeeee",
+              [
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                0
+              ],
+              "#eeeeee",
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000
+              ],
+              "#fca5a5",
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                100000
+              ],
+              "#b91c1c",
+              "#eeeeee"
+            ],
+            "fill-opacity": [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "population"
+                ]
+              ],
+              0.7,
+              [
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                0
+              ],
+              0.7,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000
+              ],
+              0.7,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                100000
+              ],
+              0.9,
+              0.7
+            ]
+          }
+        },
+        {
+          "id": "l-pop-outline",
+          "type": "line",
+          "source": "waystones-tiles",
+          "source-layer": "population",
+          "paint": {
+            "line-color": [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "population"
+                ]
+              ],
+              "#eeeeee",
+              [
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                0
+              ],
+              "#eeeeee",
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000
+              ],
+              "#fca5a5",
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                100000
+              ],
+              "#b91c1c",
+              "#eeeeee"
+            ],
+            "line-width": [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "population"
+                ]
+              ],
+              1,
+              [
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                0
+              ],
+              1,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000
+              ],
+              1,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                100000
+              ],
+              1,
+              1
+            ],
+            "line-opacity": [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "population"
+                ]
+              ],
+              1,
+              [
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                0
+              ],
+              1,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                1000
+              ],
+              1,
+              [
+                "<=",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "population"
+                  ],
+                  -1
+                ],
+                100000
+              ],
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "l-rivers-line",
+          "type": "line",
+          "source": "waystones-tiles",
+          "source-layer": "rivers",
+          "minzoom": 8,
+          "maxzoom": 16,
+          "paint": {
+            "line-color": "#0ea5e9",
+            "line-width": 2,
+            "line-opacity": 1
+          }
+        },
+        {
+          "id": "l-rivers-label",
+          "type": "symbol",
+          "source": "waystones-tiles",
+          "source-layer": "rivers",
+          "minzoom": 12,
+          "maxzoom": 16,
+          "layout": {
+            "text-field": [
+              "get",
+              "name"
+            ],
+            "text-font": [
+              "Noto Sans Bold"
+            ],
+            "text-size": 11,
+            "symbol-placement": "line"
+          },
+          "paint": {
+            "text-color": "#0c4a6e",
+            "text-halo-color": "transparent",
+            "text-halo-width": 0
+          }
+        },
+        {
+          "id": "l-sites-point",
+          "type": "circle",
+          "source": "waystones-tiles",
+          "source-layer": "sites",
+          "filter": [
+            "!",
+            [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "kind"
+                ]
+              ],
+              "1",
+              true,
+              "2",
+              false,
+              false
+            ]
+          ],
+          "paint": {
+            "circle-color": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "kind"
+                ]
+              ],
+              "1",
+              "#e11d48",
+              "2",
+              "#2563eb",
+              "#64748b"
+            ],
+            "circle-radius": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "kind"
+                ]
+              ],
+              "1",
+              7,
+              "2",
+              5,
+              5
+            ],
+            "circle-opacity": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "kind"
+                ]
+              ],
+              "1",
+              1,
+              "2",
+              1,
+              1
+            ],
+            "circle-stroke-width": 1,
+            "circle-stroke-color": "#ffffff"
+          }
+        },
+        {
+          "id": "l-sites-icon",
+          "type": "symbol",
+          "source": "waystones-tiles",
+          "source-layer": "sites",
+          "filter": [
+            "match",
+            [
+              "to-string",
+              [
+                "get",
+                "kind"
+              ]
+            ],
+            "1",
+            true,
+            "2",
+            false,
+            false
+          ],
+          "layout": {
+            "icon-image": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "kind"
+                ]
+              ],
+              "1",
+              "ws-star-7-e11d48-ffffff-1",
+              "2",
+              "",
+              ""
+            ],
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+          },
+          "paint": {
+            "icon-opacity": [
+              "match",
+              [
+                "to-string",
+                [
+                  "get",
+                  "kind"
+                ]
+              ],
+              "1",
+              1,
+              "2",
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "l-wells-icon",
+          "type": "symbol",
+          "source": "waystones-tiles",
+          "source-layer": "wells",
+          "layout": {
+            "icon-image": "ws-square-4-0f766e-ffffff-1",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+          },
+          "paint": {
+            "icon-opacity": 0.8
+          }
+        }
+      ],
+      "expectedImages": {
+        "ws-cross-8-1.5-1d4ed8": {
+          "kind": "hatch",
+          "hatch": "cross",
+          "color": "#1d4ed8",
+          "spacing": 8,
+          "thickness": 1.5
+        },
+        "ws-bdiagonal-6-1-166534": {
+          "kind": "hatch",
+          "hatch": "b_diagonal",
+          "color": "#166534",
+          "spacing": 6,
+          "thickness": 1
+        },
+        "ws-star-7-e11d48-ffffff-1": {
+          "kind": "shape",
+          "shape": "star",
+          "radius": 7,
+          "color": "#e11d48",
+          "outlineColor": "#ffffff",
+          "outlineWidth": 1
+        },
+        "ws-square-4-0f766e-ffffff-1": {
+          "kind": "shape",
+          "shape": "square",
+          "radius": 4,
+          "color": "#0f766e",
+          "outlineColor": "#ffffff",
+          "outlineWidth": 1
+        }
+      },
+      "expectedLegend": [
+        {
+          "layerId": "l-zones",
+          "sourceLayer": "zones",
+          "title": "Zones",
+          "geometry": "polygon",
+          "entries": [
+            {
+              "label": "",
+              "color": "#1d4ed8",
+              "hatch": "cross"
+            }
+          ]
+        },
+        {
+          "layerId": "l-landuse",
+          "sourceLayer": "land_use",
+          "title": "Land use",
+          "geometry": "polygon",
+          "entries": [
+            {
+              "label": "Forest",
+              "color": "#166534",
+              "hatch": "b_diagonal"
+            },
+            {
+              "label": "Farmland",
+              "color": "#ca8a04"
+            }
+          ]
+        },
+        {
+          "layerId": "l-pop",
+          "sourceLayer": "population",
+          "title": "Population",
+          "geometry": "polygon",
+          "entries": [
+            {
+              "label": "0 – 1000",
+              "color": "#fca5a5"
+            },
+            {
+              "label": "Large",
+              "color": "#b91c1c"
+            }
+          ]
+        },
+        {
+          "layerId": "l-rivers",
+          "sourceLayer": "rivers",
+          "title": "Rivers",
+          "geometry": "line",
+          "entries": [
+            {
+              "label": "",
+              "color": "#0ea5e9"
+            }
+          ]
+        },
+        {
+          "layerId": "l-sites",
+          "sourceLayer": "sites",
+          "title": "Sites",
+          "geometry": "point",
+          "entries": [
+            {
+              "label": "1",
+              "color": "#e11d48",
+              "shape": "star"
+            },
+            {
+              "label": "2",
+              "color": "#2563eb",
+              "shape": "circle"
+            }
+          ]
+        },
+        {
+          "layerId": "l-wells",
+          "sourceLayer": "wells",
+          "title": "Wells",
+          "geometry": "point",
+          "entries": [
+            {
+              "label": "",
+              "color": "#0f766e",
+              "shape": "square"
+            }
+          ]
         }
       ]
     }

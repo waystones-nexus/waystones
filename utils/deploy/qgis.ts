@@ -72,6 +72,26 @@ export const buildSpatialRefSys = (authid: string): string => {
 };
 
 // ============================================================
+// Zoom ranges → QGIS scale ranges
+// ============================================================
+
+/**
+ * Scale denominator at a MapLibre zoom level, the inverse of QGIS's own
+ * QgsVectorTileUtils::scaleToZoom (z0 scale 559082264.0287178, then zoom − 1), so a
+ * zoom range in the model cuts off at the same place in the WMS and in the tiles.
+ */
+export const zoomToScale = (zoom: number): number => 559082264.0287178 / 2 ** (zoom + 1);
+
+/** minScale/maxScale for a zoom range (0 = no limit); shown from minZoom, hidden from maxZoom. */
+const scaleRange = (minZoom?: number, maxZoom?: number) => ({
+  minScale: typeof minZoom === 'number' && minZoom > 0 ? zoomToScale(minZoom) : 0,
+  maxScale: typeof maxZoom === 'number' && maxZoom < 24 ? zoomToScale(maxZoom) : 0,
+});
+
+const xmlAttr = (value: string): string =>
+  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ============================================================
 // Generate source-aware QGIS project
 // PostGIS/Supabase → postgres layer source
 // Databricks/GeoPackage → gpkg layer source
@@ -276,6 +296,30 @@ ${categories.join('\n')}
 ${symbols.join('\n')}
           </symbols>
         </renderer-v2>`;
+      } else if (layer.style.type === 'graduated' && layer.style.propertyId && (layer.style.graduatedClasses?.length ?? 0) > 0) {
+        const attrProperty = layer.properties.find(p => p.id === layer.style.propertyId);
+        const attrName = attrProperty ? attrProperty.name : '';
+        const classes = [...(layer.style.graduatedClasses ?? [])]
+          .map(c => ({ ...c, lower: Number(c.lower), upper: Number(c.upper) }))
+          .filter(c => Number.isFinite(c.lower) && Number.isFinite(c.upper))
+          .sort((a, b) => a.lower - b.lower);
+
+        const ranges: string[] = [];
+        const symbols: string[] = [];
+        classes.forEach((c, i) => {
+          const label = xmlAttr(c.label || `${c.lower} – ${c.upper}`);
+          ranges.push(`            <range render="true" symbol="${i}" lower="${c.lower}" upper="${c.upper}" label="${label}"/>`);
+          symbols.push(buildSymbolXml({ ...c, color: c.color || layer.style.simpleColor }, i.toString()));
+        });
+
+        rendererXml = `<renderer-v2 attr="${attrName}" type="graduatedSymbol" graduatedMethod="GraduatedColor" enableorderby="0" forceraster="0">
+          <ranges>
+${ranges.join('\n')}
+          </ranges>
+          <symbols>
+${symbols.join('\n')}
+          </symbols>
+        </renderer-v2>`;
       } else {
         rendererXml = `<renderer-v2 type="singleSymbol" enableorderby="0" forceraster="0">
           <symbols>
@@ -301,6 +345,13 @@ ${symbols.join('\n')}
         const isPoint = layer.geometryType.includes('Point');
         const isLine = layer.geometryType.includes('LineString');
         
+        // Label zoom range, within the layer's. QGIS reads scaleMin as the most
+        // zoomed-in scale and scaleMax as the most zoomed-out one.
+        const labelMin = [layer.style.minZoom, ls.minZoom].filter((z): z is number => typeof z === 'number');
+        const labelMax = [layer.style.maxZoom, ls.maxZoom].filter((z): z is number => typeof z === 'number');
+        const labelScale = scaleRange(labelMin.length ? Math.max(...labelMin) : undefined, labelMax.length ? Math.min(...labelMax) : undefined);
+        const labelScaleVisible = labelScale.minScale > 0 || labelScale.maxScale > 0;
+
         const mode = ls.placement || 'around';
         let placement = "0"; 
         if (isPoint) {
@@ -338,7 +389,9 @@ ${symbols.join('\n')}
           />
           <rendering 
             fontMinPixelSize="3" 
-            scaleVisibility="0" 
+            scaleVisibility="${labelScaleVisible ? 1 : 0}"
+            scaleMin="${labelScale.maxScale}"
+            scaleMax="${labelScale.minScale}"
             maxNumLabels="2000"
           />
         </settings>
@@ -347,7 +400,10 @@ ${symbols.join('\n')}
 
       const layerId = `${tbl}_${index}_${Date.now()}`;
 
-      mapLayers.push(`    <maplayer name="${layer.name}" type="vector" hasScaleBasedVisibilityFlag="0">
+      const layerScale = scaleRange(layer.style.minZoom, layer.style.maxZoom);
+      const layerScaleVisible = layerScale.minScale > 0 || layerScale.maxScale > 0;
+
+      mapLayers.push(`    <maplayer name="${layer.name}" type="vector" hasScaleBasedVisibilityFlag="${layerScaleVisible ? 1 : 0}" minScale="${layerScale.minScale}" maxScale="${layerScale.maxScale}">
         <id>${layerId}</id>
         <datasource>${datasource}</datasource>
         <provider encoding="UTF-8">${providerKey}</provider>

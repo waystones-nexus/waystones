@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildSpatialRefSys, generateQgisProject, CRS_DEFINITIONS } from './qgis';
+import { buildSpatialRefSys, generateQgisProject, zoomToScale, CRS_DEFINITIONS } from './qgis';
 import type { DataModel, Layer } from '../../types';
 
 // ---------------------------------------------------------------------------
@@ -137,5 +137,70 @@ describe('generateQgisProject', () => {
     // After fix: toTableName("A  B") === "a_b", NOT "a__b"
     expect(xml).toContain('/data/a_b.fgb');
     expect(xml).not.toContain('/data/a__b.fgb');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Zoom ranges and graduated styles (shared with Waystones Cloud's generator)
+// ---------------------------------------------------------------------------
+
+describe('generateQgisProject: zoom ranges', () => {
+  it('converts zoom to scale the way QGIS converts scale to zoom', () => {
+    // QgsVectorTileUtils::scaleToZoom(s) = log2(559082264.0287178 / s) - 1
+    for (const z of [0, 5, 12.5]) expect(Math.log2(559082264.0287178 / zoomToScale(z)) - 1).toBeCloseTo(z, 9);
+  });
+
+  it('writes no scale range when the style has none', () => {
+    expect(generateQgisProject(makeModel())).toContain('hasScaleBasedVisibilityFlag="0" minScale="0" maxScale="0"');
+  });
+
+  it('writes the layer zoom range as minScale/maxScale', () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [makeLayer('Rivers', { style: { type: 'simple', simpleColor: '#00f', minZoom: 8, maxZoom: 16 } as any })],
+    }));
+    expect(xml).toContain(`hasScaleBasedVisibilityFlag="1" minScale="${zoomToScale(8)}" maxScale="${zoomToScale(16)}"`);
+  });
+
+  it('keeps the label zoom range inside the layer range (scaleMin = zoomed-in limit)', () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [makeLayer('Rivers', {
+        properties: [{ id: 'p', name: 'name' } as any],
+        style: {
+          type: 'simple', simpleColor: '#00f', minZoom: 8, maxZoom: 16,
+          labelSettings: { enabled: true, propertyId: 'p', fontSize: 10, color: '#000', fontFamily: 'Arial', haloEnabled: false, haloSize: 1, haloColor: '#fff', minZoom: 12 },
+        } as any,
+      })],
+    }));
+    expect(xml).toContain('scaleVisibility="1"');
+    expect(xml).toContain(`scaleMin="${zoomToScale(16)}"`);
+    expect(xml).toContain(`scaleMax="${zoomToScale(12)}"`);
+  });
+});
+
+describe('generateQgisProject: graduated styles', () => {
+  it('writes a graduatedSymbol renderer with ranges in ascending order and a symbol each', () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [makeLayer('Population', {
+        properties: [{ id: 'p-pop', name: 'population' } as any],
+        style: {
+          type: 'graduated', simpleColor: '#eee', propertyId: 'p-pop',
+          graduatedClasses: [
+            { lower: 1000, upper: 100000, color: '#b91c1c', label: 'Large & busy' },
+            { lower: 0, upper: 1000, color: '#fca5a5' },
+          ],
+        } as any,
+      })],
+    }));
+    expect(xml).toContain('<renderer-v2 attr="population" type="graduatedSymbol"');
+    const ranges = [...xml.matchAll(/<range render="true" symbol="(\d)" lower="([^"]+)" upper="([^"]+)" label="([^"]+)"\/>/g)].map(m => m.slice(1));
+    expect(ranges).toEqual([['0', '0', '1000', '0 – 1000'], ['1', '1000', '100000', 'Large &amp; busy']]);
+    expect(xml).toContain('<symbol alpha="1" type="fill" name="1">');
+  });
+
+  it('falls back to a single symbol when a graduated style has no classes', () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [makeLayer('P', { style: { type: 'graduated', simpleColor: '#eee', propertyId: 'x' } as any })],
+    }));
+    expect(xml).toContain('type="singleSymbol"');
   });
 });

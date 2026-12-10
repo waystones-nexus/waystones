@@ -98,6 +98,16 @@ export interface CategorySettings {
   hatchSpacing?: number;
 }
 
+/**
+ * One class of a graduated style: features whose numeric value v falls in
+ * lower < v <= upper (the first class also takes v == lower), as in QGIS.
+ */
+export interface GraduatedClass extends CategorySettings {
+  lower: number;
+  upper: number;
+  label?: string;
+}
+
 
 export interface LabelSettings {
   enabled: boolean;
@@ -109,16 +119,24 @@ export interface LabelSettings {
   haloSize: number;
   haloColor: string;
   placement?: string;
+  /** Zoom range for the labels, MapLibre convention: shown from minZoom, hidden from maxZoom. */
+  minZoom?: number;
+  maxZoom?: number;
 }
 
 
 export interface LayerStyle {
-  type: 'simple' | 'categorized';
+  type: 'simple' | 'categorized' | 'graduated';
   simpleColor: string;
+  /** The classified property, for categorized and graduated styles. */
   propertyId?: string;
   categorizedColors?: Record<string, string>;
   categorizedSettings?: Record<string, CategorySettings>;
   categorizedValues?: string[];
+  graduatedClasses?: GraduatedClass[];
+  /** Zoom range for the layer, MapLibre convention: shown from minZoom, hidden from maxZoom. */
+  minZoom?: number;
+  maxZoom?: number;
   pointSize?: number;
   pointOpacity?: number;
   pointIcon?: 'circle' | 'square' | 'triangle' | 'star';

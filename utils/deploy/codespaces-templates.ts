@@ -8,7 +8,8 @@
 
 import { DataModel, SourceConnection } from '../../types';
 import { hasS3Config, getGpkgFilename } from './_helpers';
-import { generateGLLayers } from '../styleTranslator';
+import { generateGLLayers, glImages } from '../styleTranslator';
+import { rasterize } from '../spriteRaster';
 import { MANUAL_EXTRAS_TILES_CMD, MANUAL_EXTRAS_STAC_CMD } from './readme';
 
 // ============================================================
@@ -76,11 +77,14 @@ export const devcontainerJson = `{
 //
 // The model's MapLibre layers are generated here, at export, by the same translator
 // Waystones Cloud uses (utils/styleTranslator.ts), and embedded in the page — so the
-// viewer draws layers the way Cloud does, with no translator copy of its own.
+// viewer draws layers the way Cloud does, with no translator copy of its own. The
+// point shapes and hatch patterns those layers use are drawn at export too (at 2x)
+// and embedded as RGBA pixels, so the viewer needs no sprite file.
 // ============================================================
 export function generateViewerIndexHtml(model: DataModel): string {
   // "<" escaped so no attribute value or name can close the <script> element early.
   const styleLayers = JSON.stringify(generateGLLayers(model, 'tiles')).replace(/</g, '\\u003c');
+  const styleImages = JSON.stringify(embeddedImages(model)).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -121,6 +125,9 @@ fetch("stac/catalog.json", { method: "HEAD", cache: "no-store" }).then((res) => 
 // The model's layers, generated at export by utils/styleTranslator.ts (the same
 // translator as Waystones Cloud's), keyed to the tiles by their source-layer.
 const STYLE_LAYERS = ${styleLayers};
+
+// Their point shapes and hatch patterns: { id: { w, h, rgba (base64) } }, drawn at 2x.
+const STYLE_IMAGES = ${styleImages};
 
 // A flat, geometry-filtered rendering for a tileset layer the model has no style for
 // (e.g. tiles made from an older model). Ids are prefixed so they never collide with
@@ -176,6 +183,10 @@ async function main() {
   });
 
   map.on("load", () => {
+    for (const [id, img] of Object.entries(STYLE_IMAGES)) {
+      const data = Uint8Array.from(atob(img.rgba), (c) => c.charCodeAt(0));
+      map.addImage(id, { width: img.w, height: img.h, data }, { pixelRatio: 2 });
+    }
     map.addSource("tiles", { type: "vector", url: "pmtiles://" + pmtilesUrl });
     glLayers.forEach((l) => map.addLayer(l));
     map.fitBounds(
@@ -191,6 +202,20 @@ main();
 </body>
 </html>
 `;
+}
+
+/** The model's sprite images, drawn at 2x, as base64 RGBA for map.addImage(). */
+function embeddedImages(model: DataModel): Record<string, { w: number; h: number; rgba: string }> {
+  const out: Record<string, { w: number; h: number; rgba: string }> = {};
+  for (const [id, spec] of Object.entries(glImages(model))) {
+    const img = rasterize(spec, 2);
+    let binary = '';
+    for (let i = 0; i < img.data.length; i += 0x8000) {
+      binary += String.fromCharCode(...img.data.subarray(i, i + 0x8000));
+    }
+    out[id] = { w: img.width, h: img.height, rgba: btoa(binary) };
+  }
+  return out;
 }
 
 // ============================================================
