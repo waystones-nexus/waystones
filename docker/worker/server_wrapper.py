@@ -29,6 +29,31 @@ def redact_payload(payload: dict) -> dict:
     return {k: ("[redacted]" if k in _SECRET_PAYLOAD_KEYS and v else v) for k, v in payload.items()}
 
 
+def progress_note(line: str, state: dict) -> str | None:
+    """
+    tippecanoe prints one progress line per tile, which sanitize() drops. Turn them into
+    one "[tiles] Tiling: N%" line per 10% step, so a long run is visibly alive.
+    `state` is per task (remembers the last step shown). Returns None for other lines.
+    """
+    if not _TIPPECANOE_PROGRESS.match(line):
+        return None
+    try:
+        step = int(float(line.split("%", 1)[0]) // 10) * 10
+    except ValueError:
+        return None
+    if step <= state.get("last", -1):
+        return None
+    state["last"] = step
+    return f"[tiles] Tiling: {step}%"
+
+
+def positive_int(value) -> str | None:
+    """A payload number as an env var string, or None unless it is a whole number ≥ 0."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None
+    return str(value)
+
+
 def sanitize(line: str) -> str | None:
     """Return None to drop the line, or a redacted version to keep it."""
     if _TIPPECANOE_PROGRESS.match(line):
@@ -149,9 +174,13 @@ def run_task_subprocess(env_vars: dict):
                 buffer = []
             last_flush = time.time()
 
+        progress = {}
         if process.stdout:
             for line in process.stdout:
-                clean = sanitize(line.strip())
+                raw = line.strip()
+                clean = sanitize(raw)
+                if clean is None:
+                    clean = progress_note(raw, progress)
                 if clean is not None:
                     # Container stdout gets the same redacted line as the cloud log
                     print(f"[worker] {clean}", flush=True)
@@ -239,6 +268,11 @@ async def handle_internal_task(request: Request, background_tasks: BackgroundTas
         # Attribution for the tiles (TileJSON / PMTiles metadata); the worker
         # falls back to "Waystones" when it is missing.
         "ATTRIBUTION": payload.get("attribution") if isinstance(payload.get("attribution"), str) else None,
+        # Highest zoom that keeps the data's extent within the caller's tile budget; caps
+        # the auto-zoom floor (vector-tile-generator.py). Sent by Waystones Cloud.
+        "TILE_ZOOM_LIMIT": positive_int(payload.get("zoomLimit")),
+        # Time limit for the tippecanoe run; the worker's default is 2 hours.
+        "TILE_TIMEOUT_SECONDS": positive_int(payload.get("tileTimeoutSeconds")),
     }
 
     # Inject S3 credentials if passed (proxy worker often passes these)

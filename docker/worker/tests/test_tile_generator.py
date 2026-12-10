@@ -17,7 +17,7 @@ wrapper = pytest.importorskip("server_wrapper")
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
-    for var in ("TILE_LAYERS_JSON", "TABLES", "EXCLUDE_LAYERS", "EXCLUDE_ATTRIBUTES", "PGPASSWORD", "ATTRIBUTION"):
+    for var in ("TILE_LAYERS_JSON", "TABLES", "EXCLUDE_LAYERS", "EXCLUDE_ATTRIBUTES", "PGPASSWORD", "ATTRIBUTION", "TILE_ZOOM_LIMIT"):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -168,6 +168,23 @@ class TestTippecanoeCommand:
         cmd = tile_gen.tippecanoe_command(_args(auto_zoom=True), "/o", self.EXTRACTED, "p")
         assert "--smallest-maximum-zoom-guess=12" in cmd
         assert "-Bg" in cmd
+
+    def test_zoom_limit_lowers_the_floor(self, monkeypatch):
+        # World-wide data: Cloud sends z10 (the highest zoom within 2M tiles)
+        monkeypatch.setenv("TILE_ZOOM_LIMIT", "10")
+        cmd = tile_gen.tippecanoe_command(_args(auto_zoom=True), "/o", self.EXTRACTED, "p")
+        assert "--smallest-maximum-zoom-guess=10" in cmd
+
+    def test_zoom_limit_never_raises_the_floor(self, monkeypatch):
+        monkeypatch.setenv("TILE_ZOOM_LIMIT", "18")
+        assert tile_gen.auto_zoom_floor() == 12
+
+    def test_bad_zoom_limit_keeps_the_floor(self, monkeypatch):
+        for raw in ("", "abc", "1.5"):
+            monkeypatch.setenv("TILE_ZOOM_LIMIT", raw)
+            assert tile_gen.auto_zoom_floor() == 12
+        monkeypatch.setenv("TILE_ZOOM_LIMIT", "-3")
+        assert tile_gen.auto_zoom_floor() == 0
 
     def test_fixed_zoom_has_no_guess_flags(self):
         cmd = tile_gen.tippecanoe_command(_args(), "/o", self.EXTRACTED, "p")
