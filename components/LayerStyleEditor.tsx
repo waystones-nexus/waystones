@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import type { Translations } from '../i18n/index';
 import { Palette } from 'lucide-react';
 import { Layer, LayerStyle } from '../types';
-import StylePreview from './StylePreview';
+import StylePreview, { type ActiveClass } from './StylePreview';
+import LegendSwatch from './LegendSwatch';
+import type { LegendEntry } from '../utils/styleTranslator';
 import GraduatedStyleEditor from './GraduatedStyleEditor';
 import ZoomRangeInput from './ZoomRangeInput';
 
@@ -27,6 +29,18 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
   const isPoint = layer.geometryType.includes('Point') || layer.geometryType === 'GeometryCollection';
   const isLine = layer.geometryType.includes('Line') || layer.geometryType.includes('Polygon') || layer.geometryType === 'GeometryCollection';
   const isPolygon = layer.geometryType.includes('Polygon') || layer.geometryType === 'GeometryCollection';
+  // On a polygon-only layer the line settings style the border.
+  const isBorder = layer.geometryType.includes('Polygon') && !layer.geometryType.includes('Line');
+  // The class (category or graduated class) last touched: the preview draws it.
+  const [activeClass, setActiveClass] = useState<ActiveClass | undefined>();
+  const classDomId = (key: string) => `${idPrefix}-${layer.id}-class-${key}`;
+  const selectFromPreview = (a: ActiveClass) => {
+    setActiveClass(a);
+    const key = a.kind === 'category' ? a.code : String(a.index);
+    document.getElementById(classDomId(key))?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  const widthLabel = isBorder ? st.borderWidth : st.lineWidth;
+  const lineOpacityLabel = isBorder ? st.borderOpacity : st.lineOpacity;
 
   const [newCatValue, setNewCatValue] = useState('');
 
@@ -142,7 +156,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                   </div>
                   <div className="space-y-3">
                     <div className="flex justify-between items-end">
-                      <label className={`text-[10px] font-black uppercase tracking-widest ${cls.label}`}>{st.pointOpacity || 'Opacity'}</label>
+                      <label className={`text-[10px] font-black uppercase tracking-widest ${cls.label}`}>{st.pointOpacity}</label>
                       <span className={`text-xs font-black ${cls.badge} px-2 py-0.5 rounded-md`}>{Math.round((style.pointOpacity ?? 1) * 100)}%</span>
                     </div>
                     <input type="range" min="0" max="1" step="0.01" value={style.pointOpacity ?? 1} onChange={e => onUpdate({ pointOpacity: parseFloat(e.target.value) })} className={`w-full h-2 ${cls.slider} rounded-full appearance-none cursor-pointer accent-indigo-500`} />
@@ -165,14 +179,14 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                 <>
                   <div className="space-y-3">
                     <div className="flex justify-between items-end">
-                      <label className={`text-[10px] font-black uppercase tracking-widest ${cls.label}`}>{st.lineWidth}</label>
+                      <label className={`text-[10px] font-black uppercase tracking-widest ${cls.label}`}>{widthLabel}</label>
                       <span className={`text-xs font-black ${cls.badge} px-2 py-0.5 rounded-md`}>{style.lineWidth || 2}px</span>
                     </div>
                     <input type="range" min="1" max="24" value={style.lineWidth || 2} onChange={e => onUpdate({ lineWidth: parseInt(e.target.value) })} className={`w-full h-2 ${cls.slider} rounded-full appearance-none cursor-pointer accent-indigo-500`} />
                   </div>
                   <div className="space-y-3">
                     <div className="flex justify-between items-end">
-                      <label className={`text-[10px] font-black uppercase tracking-widest ${cls.label}`}>{st.lineOpacity || 'Opacity'}</label>
+                      <label className={`text-[10px] font-black uppercase tracking-widest ${cls.label}`}>{lineOpacityLabel}</label>
                       <span className={`text-xs font-black ${cls.badge} px-2 py-0.5 rounded-md`}>{Math.round((style.lineOpacity ?? 1) * 100)}%</span>
                     </div>
                     <input type="range" min="0" max="1" step="0.01" value={style.lineOpacity ?? 1} onChange={e => onUpdate({ lineOpacity: parseFloat(e.target.value) })} className={`w-full h-2 ${cls.slider} rounded-full appearance-none cursor-pointer accent-indigo-500`} />
@@ -234,7 +248,12 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
             </div>
           </div>
         ) : style.type === 'graduated' ? (
-          <GraduatedStyleEditor layer={layer} onUpdate={onUpdate} st={st as Record<string, string>} cls={cls} />
+          <GraduatedStyleEditor
+            layer={layer} onUpdate={onUpdate} st={st as Record<string, string>} cls={cls}
+            active={activeClass?.kind === 'graduated' ? activeClass.index : undefined}
+            onActivate={index => setActiveClass({ kind: 'graduated', index })}
+            rowId={index => classDomId(String(index))}
+          />
         ) : (
           /* Categorized mode */
           <div className="space-y-5">
@@ -258,7 +277,13 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
               const freeVals = style.categorizedValues || [];
 
               const renderCategoryCard = (code: string, label: string, canDelete = false) => (
-                <div key={code} className={`p-3.5 rounded-xl border transition-all ${cls.categorizedItem} space-y-4`}>
+                <div
+                  key={code}
+                  id={classDomId(code)}
+                  onFocusCapture={() => setActiveClass({ kind: 'category', code })}
+                  onPointerDownCapture={() => setActiveClass({ kind: 'category', code })}
+                  className={`p-3.5 rounded-xl border transition-all ${cls.categorizedItem} space-y-4 ${activeClass?.kind === 'category' && activeClass.code === code ? 'ring-2 ring-indigo-400' : ''}`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold truncate flex-1" title={label}>{label}</span>
                     <input
@@ -284,7 +309,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                   {isPolygon && (
                     <div className="space-y-1.5">
                       <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
-                        <span className="text-slate-400">{st.fillOpacity || 'Opacity'}</span>
+                        <span className="text-slate-400">{st.fillOpacity}</span>
                         <span className="text-indigo-500">{Math.round((style.categorizedSettings?.[code]?.fillOpacity ?? 0.5) * 100)}%</span>
                       </div>
                       <input
@@ -312,7 +337,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
-                          <span className="text-slate-400">{st.pointOpacity || 'Opacity'}</span>
+                          <span className="text-slate-400">{st.pointOpacity}</span>
                           <span className="text-indigo-500">{Math.round((style.categorizedSettings?.[code]?.pointOpacity ?? 1) * 100)}%</span>
                         </div>
                         <input
@@ -322,6 +347,25 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                           className={`w-full h-1.5 ${cls.slider} rounded-full appearance-none cursor-pointer accent-indigo-500`}
                         />
                       </div>
+                      <div className="space-y-1.5">
+                        <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">{st.pointIcon}</label>
+                        <div className="grid grid-cols-4 gap-1">
+                          {Object.entries(st.icons || {}).map(([k, iv]) => {
+                            const active = (style.categorizedSettings?.[code]?.pointIcon ?? style.pointIcon ?? 'circle') === k;
+                            return (
+                              <button
+                                key={k}
+                                onClick={() => updateCategory(code, { pointIcon: k })}
+                                title={iv as string}
+                                aria-pressed={active}
+                                className={`h-7 rounded-lg border flex items-center justify-center transition-all ${active ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500' : cls.iconInactive}`}
+                              >
+                                <LegendSwatch entry={{ label: '', color: style.categorizedSettings?.[code]?.color || style.categorizedColors?.[code] || '#6366F1', shape: k as LegendEntry['shape'] }} geometry="point" size={12} />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </>
                   )}
 
@@ -329,7 +373,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                     <>
                       <div className="space-y-1.5">
                         <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
-                          <span className="text-slate-400">{st.lineWidth || 'Width'}</span>
+                          <span className="text-slate-400">{widthLabel}</span>
                           <span className="text-indigo-500">{style.categorizedSettings?.[code]?.lineWidth ?? style.lineWidth ?? 2}px</span>
                         </div>
                         <input
@@ -341,7 +385,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
-                          <span className="text-slate-400">{st.lineOpacity || 'Opacity'}</span>
+                          <span className="text-slate-400">{lineOpacityLabel}</span>
                           <span className="text-indigo-500">{Math.round((style.categorizedSettings?.[code]?.lineOpacity ?? 1) * 100)}%</span>
                         </div>
                         <input
@@ -642,7 +686,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
       {/* Preview */}
       {showPreview && (
         <div className="flex flex-col gap-4 h-full justify-between">
-          <StylePreview layer={layer} t={t} />
+          <StylePreview layer={layer} t={t} active={activeClass} onSelect={selectFromPreview} />
         </div>
       )}
     </div>
