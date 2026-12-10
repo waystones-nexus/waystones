@@ -122,3 +122,37 @@ class TestSanitizeAuthTokens:
     def test_apikey_scheme(self):
         result = wrapper.sanitize("Authorization: ApiKey wsk_live_123")
         assert "wsk_live_123" not in result
+
+
+class TestProgressNote:
+    def test_one_line_per_ten_percent(self):
+        state = {}
+        lines = ["0.0%\t0/0/0", "4.9%\t5/1/2", "10.1%\t8/3/4", "19.9%\t9/5/6",
+                 "20.0%\t10/7/8", "99.9%\t12/1/1", "100.0%\t12/2/2"]
+        notes = [wrapper.progress_note(l, state) for l in lines]
+        assert [n for n in notes if n] == [
+            "[tiles] Tiling: 0%", "[tiles] Tiling: 10%", "[tiles] Tiling: 20%",
+            "[tiles] Tiling: 90%", "[tiles] Tiling: 100%",
+        ]
+
+    def test_never_goes_backwards(self):
+        state = {}
+        assert wrapper.progress_note("55.0%\t10/1/1", state) == "[tiles] Tiling: 50%"
+        assert wrapper.progress_note("41.0%\t10/1/1", state) is None
+
+    def test_other_lines_are_not_progress(self):
+        assert wrapper.progress_note("Reordering geometry: 99%", {}) is None
+        assert wrapper.progress_note("[tiles] Done.", {}) is None
+
+    def test_progress_lines_are_still_dropped_by_sanitize(self):
+        assert wrapper.sanitize("49.0%\t10/585/220") is None
+
+
+class TestPositiveInt:
+    def test_whole_numbers(self):
+        assert wrapper.positive_int(10) == "10"
+        assert wrapper.positive_int(0) == "0"
+
+    def test_everything_else_is_none(self):
+        for v in (None, -1, 1.5, "10", True, [], {}):
+            assert wrapper.positive_int(v) is None

@@ -240,6 +240,20 @@ AUTO_ZOOM_FLOOR = 12
 # On world-wide polygons (the Natural Earth sample, z12 floor) that blew up the run.
 # Dropped top-zoom features are reported as manifest warnings instead.
 
+def auto_zoom_floor() -> int:
+    """
+    AUTO_ZOOM_FLOOR, lowered to TILE_ZOOM_LIMIT when the caller sets it. tippecanoe's own
+    guess stops at ~2M tiles, but --smallest-maximum-zoom-guess is applied after that
+    check, so a z12 floor on world-wide data meant ~21M tiles (the Natural Earth sample).
+    Waystones Cloud sends the highest zoom that keeps the data's extent within its
+    2M-tile budget; without it (Codespaces) the floor stays at z12.
+    """
+    try:
+        limit = int(os.environ.get("TILE_ZOOM_LIMIT", "").strip())
+    except ValueError:
+        return AUTO_ZOOM_FLOOR
+    return max(0, min(AUTO_ZOOM_FLOOR, limit))
+
 def tippecanoe_command(args, output_path: str, extracted: list, project_name: str) -> list:
     cmd = [
         "tippecanoe",
@@ -258,7 +272,7 @@ def tippecanoe_command(args, output_path: str, extracted: list, project_name: st
         # -zg alone picks very low zooms for sparse data (65 castles → z3), and
         # overzoomed z3 tiles place points ~1 km off. Floor the guess at z12; -Bg sets
         # the base zoom to the real guess so sparse points aren't thinned out below z12.
-        cmd.extend(["-zg", f"--smallest-maximum-zoom-guess={AUTO_ZOOM_FLOOR}", "-Bg"])
+        cmd.extend(["-zg", f"--smallest-maximum-zoom-guess={auto_zoom_floor()}", "-Bg"])
     else:
         cmd.extend(["-z", str(args.max_zoom)])
     if args.simplification is not None:
