@@ -275,17 +275,27 @@ describe('generateDockerCompose', () => {
       expect(compose).toContain('viewer_www:/usr/share/nginx/html\n');
     });
 
-    it('does not mount viewer_www read-only — nginx:alpine has no pre-existing model.json to bind-mount over, so creating that new mountpoint needs the parent to be writable', () => {
+    it('passes the model attribution to worker-tiles as a quoted, interpolation-safe value', () => {
+      const model = makeModel({ metadata: { contactOrganization: 'Price$ & Co', license: 'CC-BY-4.0' } as any });
+      const compose = generateDockerCompose(model, makeGpkgSourceNoS3(), { includeTiles: true });
+      const tilesSection = compose.slice(compose.indexOf('worker-tiles:'), compose.indexOf('tiles-sync:'));
+      expect(tilesSection).toContain('ATTRIBUTION: "© Price$$ &amp; Co · CC-BY-4.0"\n');
+    });
+
+    it('leaves ATTRIBUTION out when the model has no metadata, so the worker default applies', () => {
+      const compose = generateDockerCompose(makeModel(), makeGpkgSourceNoS3(), { includeTiles: true });
+      expect(compose).not.toContain('ATTRIBUTION:');
+    });
+
+    it('does not mount viewer_www read-only', () => {
       const compose = generateDockerCompose(makeModel(), makeGpkgSourceNoS3(), { includeTiles: true });
       expect(compose).not.toContain('viewer_www:/usr/share/nginx/html:ro');
     });
 
-    it('mounts model.json into the viewer so it can style tiles the same way Waystones Cloud does', () => {
-      // Without this, viewerIndexHtml's fetch("model.json") 404s against nginx (which
-      // only serves index.html + the viewer_www volume) and every layer silently falls
-      // back to flat generic colors instead of the model's real styling.
+    it('does not mount model.json into the viewer — its layer styles are generated into index.html at export', () => {
       const compose = generateDockerCompose(makeModel(), makeGpkgSourceNoS3(), { includeTiles: true });
-      expect(compose).toContain('./model.json:/usr/share/nginx/html/model.json:ro');
+      expect(compose).not.toContain('model.json:/usr/share/nginx/html');
+      expect(compose).toContain('./viewer/index.html:/usr/share/nginx/html/index.html:ro');
     });
 
     it('does not add STAC services when includeTiles is false (default)', () => {

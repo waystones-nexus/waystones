@@ -5,6 +5,7 @@ import {
   hasS3Config,
   buildS3BaseUrl,
   getPgConnectionEnv,
+  tileAttribution,
 } from './_helpers';
 import type { DataModel, SourceConnection, S3StorageConfig } from '../../types';
 
@@ -251,5 +252,21 @@ describe('getPgConnectionEnv', () => {
     (source.config as any).schema = '';
     const env = getPgConnectionEnv(source);
     expect(env?.POSTGRES_SCHEMA).toBe('public');
+  });
+});
+
+describe('tileAttribution', () => {
+  const withMeta = (metadata: any) => ({ metadata } as unknown as DataModel);
+
+  it('combines organization and license', () => {
+    expect(tileAttribution(withMeta({ contactOrganization: 'Kartverket', license: 'CC-BY-4.0' }))).toBe('© Kartverket · CC-BY-4.0');
+  });
+
+  it('is empty without metadata, so the worker keeps its default', () => {
+    expect(tileAttribution(withMeta(undefined))).toBe('');
+  });
+
+  it('escapes HTML, since map clients render attribution as HTML', () => {
+    expect(tileAttribution(withMeta({ contactOrganization: '<b>x</b> & "y"' }))).toBe('© &lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;');
   });
 });

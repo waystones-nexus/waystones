@@ -17,7 +17,7 @@ wrapper = pytest.importorskip("server_wrapper")
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
-    for var in ("TILE_LAYERS_JSON", "TABLES", "EXCLUDE_LAYERS", "EXCLUDE_ATTRIBUTES", "PGPASSWORD"):
+    for var in ("TILE_LAYERS_JSON", "TABLES", "EXCLUDE_LAYERS", "EXCLUDE_ATTRIBUTES", "PGPASSWORD", "ATTRIBUTION"):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -190,6 +190,124 @@ class TestTippecanoeCommand:
         monkeypatch.setenv("EXCLUDE_ATTRIBUTES", "*")
         cmd = tile_gen.tippecanoe_command(_args(), "/o", self.EXTRACTED, "p")
         assert "--exclude-all" in cmd and "--exclude" not in cmd
+
+    def test_auto_zoom_extends_zooms_with_a_cap(self):
+        cmd = tile_gen.tippecanoe_command(_args(auto_zoom=True), "/o", self.EXTRACTED, "p")
+        assert "--extend-zooms-if-still-dropping-maximum=2" in cmd
+        assert "--extend-zooms-if-still-dropping" not in cmd  # uncapped variant never used
+
+    def test_fixed_zoom_never_extends_zooms(self):
+        cmd = tile_gen.tippecanoe_command(_args(), "/o", self.EXTRACTED, "p")
+        assert not any(c.startswith("--extend-zooms") for c in cmd)
+
+    def test_attribution_from_env(self, monkeypatch):
+        monkeypatch.setenv("ATTRIBUTION", "© Kartverket · CC BY 4.0")
+        cmd = tile_gen.tippecanoe_command(_args(), "/o", self.EXTRACTED, "p")
+        assert cmd[cmd.index("-A") + 1] == "© Kartverket · CC BY 4.0"
+
+    @pytest.mark.parametrize("value", [None, "", "   "])
+    def test_attribution_defaults_to_waystones(self, monkeypatch, value):
+        if value is None:
+            monkeypatch.delenv("ATTRIBUTION", raising=False)
+        else:
+            monkeypatch.setenv("ATTRIBUTION", value)
+        cmd = tile_gen.tippecanoe_command(_args(), "/o", self.EXTRACTED, "p")
+        assert cmd[cmd.index("-A") + 1] == "Waystones"
+
+
+# ---------------------------------------------------------------------------
+# Dropped-feature detection (tippecanoe 2.72 stderr, see tile.cpp)
+# ---------------------------------------------------------------------------
+
+def _scan(lines):
+    state = {"zoom": None, "dropped": set()}
+    for line in lines:
+        tile_gen.scan_tippecanoe_line(line, state)
+    return state["dropped"]
+
+
+class TestScanTippecanoe:
+    def test_size_limit_drop_is_attributed_to_its_zoom(self):
+        assert _scan([
+            "tile 14/8800/5000 size is 612345 with detail 12, >500000    \n",
+            "Going to try keeping the sparsest 81.70% of the features to make it fit\n",
+        ]) == {14}
+
+    def test_feature_count_drop(self):
+        assert _scan([
+            "tile 9/270/150 has 210000 (estimated 210000) features, >200000    \n",
+            "Going to try keeping the sparsest 76.19% of the features to make it fit\n",
+        ]) == {9}
+
+    def test_probably_really_variant_and_leading_progress_whitespace(self):
+        assert _scan([
+            "  49.0%  13/4400/2500  \n",
+            "tile 13/4400/2500 size is 700000 (probably really 650000) with detail 12, >500000    \n",
+            "Going to try keeping 50.00% of the features to make it fit\n",
+        ]) == {13}
+
+    def test_too_big_without_drop_is_not_a_drop(self):
+        # tippecanoe first retries at lower detail; that loses no features
+        assert _scan(["tile 12/1/1 size is 600000 with detail 12, >500000    \n"]) == set()
+
+    def test_unrelated_lines_are_ignored(self):
+        assert _scan(["For layer 0, using name \"roads\"\n", "Going to try keeping x\n", "garbage"]) == set()
+
+
+class TestDropWarnings:
+    def test_warns_when_the_top_zoom_dropped(self):
+        warnings = tile_gen.drop_warnings({10, 14}, 14)
+        assert len(warnings) == 1 and "zoom 14" in warnings[0]
+
+    def test_no_warning_for_drops_below_the_top_zoom(self):
+        # dropping at lower zooms is how --drop-densest-as-needed thins out overviews
+        assert tile_gen.drop_warnings({10, 12}, 14) == []
+
+    def test_no_warning_when_max_zoom_unknown(self):
+        assert tile_gen.drop_warnings({14}, None) == []
+
+
+class TestPmtilesMaxZoom:
+    def _write(self, tmp_path, header: bytes):
+        p = tmp_path / "a.pmtiles"
+        p.write_bytes(header)
+        return str(p)
+
+    def test_reads_byte_101_of_a_v3_header(self, tmp_path):
+        header = bytearray(127)
+        header[:7] = b"PMTiles"
+        header[7] = 3
+        header[100], header[101] = 0, 15
+        assert tile_gen.pmtiles_max_zoom(self._write(tmp_path, bytes(header) + b"rest")) == 15
+
+    def test_not_a_pmtiles_file(self, tmp_path):
+        assert tile_gen.pmtiles_max_zoom(self._write(tmp_path, b"x" * 200)) is None
+
+    def test_missing_file(self, tmp_path):
+        assert tile_gen.pmtiles_max_zoom(str(tmp_path / "nope.pmtiles")) is None
+
+
+class TestRunTippecanoe:
+    """Runs a stand-in for tippecanoe (this Python interpreter) to check the plumbing."""
+
+    def _cmd(self, script):
+        return [tile_gen.sys.executable, "-c", script]
+
+    def test_passes_stderr_through_and_reports_drops(self, capsys):
+        script = ("import sys; sys.stderr.write('  10.0%  14/1/1  \\r'); "
+                  "sys.stderr.write('tile 14/1/1 size is 600000 with detail 12, >500000    \\n'); "
+                  "sys.stderr.write('Going to try keeping the sparsest 80.00% of the features to make it fit\\n')")
+        returncode, dropped = tile_gen.run_tippecanoe(self._cmd(script), timeout=30)
+        assert returncode == 0 and dropped == {14}
+        assert "Going to try keeping the sparsest" in capsys.readouterr().err
+
+    def test_returns_the_exit_code(self):
+        returncode, _ = tile_gen.run_tippecanoe(self._cmd("import sys; sys.exit(3)"), timeout=30)
+        assert returncode == 3
+
+    def test_timeout_kills_and_raises(self):
+        with pytest.raises(tile_gen.subprocess.TimeoutExpired):
+            tile_gen.run_tippecanoe(self._cmd("import time; time.sleep(30)"), timeout=1)
 
 
 # ---------------------------------------------------------------------------

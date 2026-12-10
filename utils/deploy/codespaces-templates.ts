@@ -8,6 +8,7 @@
 
 import { DataModel, SourceConnection } from '../../types';
 import { hasS3Config, getGpkgFilename } from './_helpers';
+import { generateGLLayers } from '../styleTranslator';
 import { MANUAL_EXTRAS_TILES_CMD, MANUAL_EXTRAS_STAC_CMD } from './readme';
 
 // ============================================================
@@ -67,13 +68,20 @@ export const devcontainerJson = `{
 `;
 
 // ============================================================
-// viewer/index.html — generic same-origin PMTiles viewer
+// viewer/index.html — same-origin PMTiles viewer
 //
 // Same-origin by design: nginx serves this page AND the synced .pmtiles
 // file from the same container/port, so the browser never needs CORS or
 // bucket credentials to read tile ranges.
+//
+// The model's MapLibre layers are generated here, at export, by the same translator
+// Waystones Cloud uses (utils/styleTranslator.ts), and embedded in the page — so the
+// viewer draws layers the way Cloud does, with no translator copy of its own.
 // ============================================================
-export const viewerIndexHtml = `<!doctype html>
+export function generateViewerIndexHtml(model: DataModel): string {
+  // "<" escaped so no attribute value or name can close the <script> element early.
+  const styleLayers = JSON.stringify(generateGLLayers(model, 'tiles')).replace(/</g, '\\u003c');
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -110,136 +118,20 @@ fetch("stac/catalog.json", { method: "HEAD", cache: "no-store" }).then((res) => 
   if (res.ok) stacLinkEl.innerHTML = '<a href="stac/catalog.json" target="_blank">STAC catalog →</a>';
 }).catch(() => {});
 
-// Mirrors lib/provisioner/style-generator.ts's local toSafeName() (and the Python
-// worker's to_safe_name()) — must match exactly, since it's how each model layer's
-// PMTiles source-layer name is derived, and that's the only key available to join
-// a tileset layer back to its model.json entry.
-function toSafeName(name) {
-  let safe = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  safe = safe.replace(/_+/g, "_");
-  return safe.replace(/^_+|_+$/g, "") || "layer";
-}
+// The model's layers, generated at export by utils/styleTranslator.ts (the same
+// translator as Waystones Cloud's), keyed to the tiles by their source-layer.
+const STYLE_LAYERS = ${styleLayers};
 
-// Below mirrors lib/provisioner/style-generator.ts's translateToGLStyle() (Waystones
-// Cloud's tile viewer) so a layer renders the same way here as it does there, instead
-// of a generic rotating color with no relation to how it was styled in the editor.
-function glColorExpr(style, prop) {
-  if (style.type === "categorized" && style.propertyId) {
-    const expr = ["match", ["get", style.propertyId]];
-    const settings = style.categorizedSettings || {};
-    for (const [code, cat] of Object.entries(settings)) expr.push(code, (cat && cat.color) || "#ccc");
-    expr.push(style.simpleColor || "#ccc");
-    return expr;
-  }
-  return style[prop] || "#ccc";
-}
-
-function glNumberExpr(style, prop, fallback) {
-  if (style.type === "categorized" && style.propertyId) {
-    const expr = ["match", ["get", style.propertyId]];
-    const settings = style.categorizedSettings || {};
-    for (const [code, cat] of Object.entries(settings)) {
-      expr.push(code, (cat && cat[prop] != null ? cat[prop] : style[prop]) ?? fallback);
-    }
-    expr.push(style[prop] ?? fallback);
-    return expr;
-  }
-  return style[prop] ?? fallback;
-}
-
-function glDashExpr(style) {
-  switch (style.lineDash || "solid") {
-    case "dashed": return [4, 4];
-    case "dotted": return [1, 2];
-    case "dash-dot": return [6, 2, 1, 2];
-    case "dash-dot-dot": return [6, 2, 1, 1.5, 1, 1.5];
-    case "long-dash": return [10, 4];
-    default: return undefined;
-  }
-}
-
-function modelLayerToGLLayers(layer, sourceLayer) {
-  const style = layer.style;
-  if (!style) return null;
-  const geom = layer.geometryType || "";
-  const isPoint = geom.includes("Point");
-  const isLine = geom.includes("LineString");
-  const isPolygon = geom.includes("Polygon");
-  const out = [];
-
-  if (isPolygon) {
-    out.push({
-      id: sourceLayer + "-fill", type: "fill", source: "tiles", "source-layer": sourceLayer,
-      paint: { "fill-color": glColorExpr(style, "simpleColor"), "fill-opacity": glNumberExpr(style, "fillOpacity", 0.5) },
-    });
-    if (style.showOutline !== false) {
-      out.push({
-        id: sourceLayer + "-outline", type: "line", source: "tiles", "source-layer": sourceLayer,
-        paint: {
-          "line-color": glColorExpr(style, "simpleColor"),
-          "line-width": glNumberExpr(style, "lineWidth", 1),
-          "line-opacity": glNumberExpr(style, "lineOpacity", 1),
-          "line-dasharray": glDashExpr(style),
-        },
-      });
-    }
-  } else if (isLine) {
-    out.push({
-      id: sourceLayer + "-line", type: "line", source: "tiles", "source-layer": sourceLayer,
-      paint: {
-        "line-color": glColorExpr(style, "simpleColor"),
-        "line-width": glNumberExpr(style, "lineWidth", 2),
-        "line-opacity": glNumberExpr(style, "lineOpacity", 1),
-        "line-dasharray": glDashExpr(style),
-      },
-    });
-  } else if (isPoint) {
-    out.push({
-      id: sourceLayer + "-point", type: "circle", source: "tiles", "source-layer": sourceLayer,
-      paint: {
-        "circle-color": glColorExpr(style, "simpleColor"),
-        "circle-radius": glNumberExpr(style, "pointSize", 5),
-        "circle-opacity": glNumberExpr(style, "pointOpacity", 1),
-        "circle-stroke-width": style.outlineWidth ?? 1,
-        "circle-stroke-color": style.outlineColor || "#ffffff",
-      },
-    });
-  } else {
-    return null;
-  }
-
-  if (style.labelSettings && style.labelSettings.enabled && style.labelSettings.propertyId) {
-    const ls = style.labelSettings;
-    out.push({
-      id: sourceLayer + "-label", type: "symbol", source: "tiles", "source-layer": sourceLayer,
-      layout: {
-        "text-field": ["get", ls.propertyId],
-        "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
-        "text-size": ls.fontSize || 12,
-        "text-anchor": ls.placement === "over" ? "center" : "top",
-        "symbol-placement": isLine ? "line" : "point",
-      },
-      paint: {
-        "text-color": ls.color || "#000000",
-        "text-halo-color": ls.haloEnabled ? (ls.haloColor || "#ffffff") : "transparent",
-        "text-halo-width": ls.haloEnabled ? (ls.haloSize || 1) : 0,
-      },
-    });
-  }
-
-  return out;
-}
-
-// A flat, geometry-filtered rendering used only when a tileset layer has no matching
-// model.json entry (or model.json couldn't be fetched at all) — same behavior this
-// viewer had before it read per-layer styling.
+// A flat, geometry-filtered rendering for a tileset layer the model has no style for
+// (e.g. tiles made from an older model). Ids are prefixed so they never collide with
+// the model's own layer ids.
 function fallbackGLLayers(sourceLayer, color) {
   return [
-    { id: sourceLayer + "-fill", type: "fill", source: "tiles", "source-layer": sourceLayer,
+    { id: "fallback-" + sourceLayer + "-fill", type: "fill", source: "tiles", "source-layer": sourceLayer,
       filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": color, "fill-opacity": 0.35 } },
-    { id: sourceLayer + "-line", type: "line", source: "tiles", "source-layer": sourceLayer,
+    { id: "fallback-" + sourceLayer + "-line", type: "line", source: "tiles", "source-layer": sourceLayer,
       filter: ["in", ["geometry-type"], ["literal", ["LineString", "Polygon"]]], paint: { "line-color": color, "line-width": 1.5 } },
-    { id: sourceLayer + "-point", type: "circle", source: "tiles", "source-layer": sourceLayer,
+    { id: "fallback-" + sourceLayer + "-point", type: "circle", source: "tiles", "source-layer": sourceLayer,
       filter: ["==", ["geometry-type"], "Point"], paint: { "circle-color": color, "circle-radius": 4, "circle-stroke-width": 1, "circle-stroke-color": "#fff" } },
   ];
 }
@@ -255,15 +147,6 @@ async function main() {
     return;
   }
 
-  // model.json sits next to this kit's docker-compose.yml — same file the worker
-  // itself reads for layer name mapping. Styling degrades to flat fallback colors
-  // (not a hard failure) if it's missing or unreadable.
-  let model = null;
-  try {
-    const modelRes = await fetch("model.json", { cache: "no-store" });
-    if (modelRes.ok) model = await modelRes.json();
-  } catch (e) { /* fall back below */ }
-
   const pmtilesUrl = "tiles/" + manifest.pmtiles;
   const protocol = new pmtiles.Protocol();
   maplibregl.addProtocol("pmtiles", protocol.tile);
@@ -274,20 +157,13 @@ async function main() {
   const [header, meta] = await Promise.all([p.getHeader(), p.getMetadata()]);
   const vectorLayers = (meta && meta.vector_layers) || [];
 
-  const modelLayersBySafeName = {};
-  if (model && Array.isArray(model.layers)) {
-    for (const l of model.layers) {
-      if (l.isAbstract) continue;
-      modelLayersBySafeName[toSafeName(l.name)] = l;
-    }
-  }
-
-  const glLayers = [];
+  // The model's layers (in its rendering order) for the layers this archive has, then
+  // a flat fallback for any archive layer the model doesn't style.
+  const inArchive = new Set(vectorLayers.map((l) => l.id));
+  const glLayers = STYLE_LAYERS.filter((l) => inArchive.has(l["source-layer"]));
+  const styled = new Set(glLayers.map((l) => l["source-layer"]));
   vectorLayers.forEach((layer, i) => {
-    const sourceLayer = layer.id;
-    const modelLayer = modelLayersBySafeName[sourceLayer];
-    const styled = modelLayer && modelLayerToGLLayers(modelLayer, sourceLayer);
-    glLayers.push(...(styled && styled.length ? styled : fallbackGLLayers(sourceLayer, FALLBACK_COLORS[i % FALLBACK_COLORS.length])));
+    if (!styled.has(layer.id)) glLayers.push(...fallbackGLLayers(layer.id, FALLBACK_COLORS[i % FALLBACK_COLORS.length]));
   });
 
   // A real basemap (same one Waystones Cloud's own viewer uses) instead of a flat
@@ -315,6 +191,7 @@ main();
 </body>
 </html>
 `;
+}
 
 // ============================================================
 // quickstart.ipynb — click-through companion to the written README steps
