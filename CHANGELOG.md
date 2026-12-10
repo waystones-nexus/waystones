@@ -4,6 +4,26 @@ What changed in the Waystones designer ([waystones.app](https://waystones.app)) 
 
 Changes to the managed service are in the [Waystones Cloud changelog](https://github.com/waystones-nexus/waystones-cloud/blob/main/CHANGELOG.md). Both are combined at [waystones.cloud/changelog](https://waystones.cloud/changelog). Documentation: [waystones.cloud/docs/designer](https://waystones.cloud/docs/designer/overview).
 
+## 2026-12 — December 2026
+
+**Style editor**
+
+- A **Graduated** renderer colours features by number ranges, with a helper that splits the values into equal intervals.
+- Layers and labels can have a zoom range.
+- Each point category can have its own symbol: circle, square, triangle or star.
+- The style preview lists every category or class with its swatch, like the legend on a Waystones Cloud map. Clicking a row selects its card.
+- Opacity sliders say what they apply to (point, line or fill), and on polygon layers the line controls are labelled as the border.
+- The warnings that point shapes and hatching don't work in vector tiles are gone: they now do.
+
+**Deployment kits**
+
+- The vector tile style draws point shapes and hatching from sprite images, and adds graduated classes, zoom ranges, label placement and a legend.
+- The QGIS project (WMS) gets graduated styles and layer and label scale ranges.
+- Labels in vector tiles use Noto Sans Bold and now show. Categories with numeric values match their features.
+- The Codespaces map viewer builds its layers when the kit is exported.
+- Tiles carry an attribution from the model's organisation and licence, and dropped features are reported as warnings.
+- With an automatic zoom range, the tile worker stays within its tile budget, and it logs its progress every 10%.
+
 ## 2026-10 — October 2026
 
 **Designer**
