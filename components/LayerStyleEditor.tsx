@@ -3,6 +3,8 @@ import type { Translations } from '../i18n/index';
 import { Palette } from 'lucide-react';
 import { Layer, LayerStyle } from '../types';
 import StylePreview from './StylePreview';
+import GraduatedStyleEditor from './GraduatedStyleEditor';
+import ZoomRangeInput from './ZoomRangeInput';
 
 const PRESET_COLORS = ['#6366F1', '#4F46E5', '#1A4B8C', '#1B6B4A', '#D97706', '#DC2626', '#7C3AED', '#475569'];
 
@@ -92,6 +94,12 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
           >
             {st.modeCategorized}
           </button>
+          <button
+            onClick={() => onUpdate({ type: 'graduated' })}
+            className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${style.type === 'graduated' ? cls.toggleActive : cls.toggleInactive}`}
+          >
+            {st.modeGraduated || 'Graduated'}
+          </button>
         </div>
 
         {style.type === 'simple' ? (
@@ -148,11 +156,6 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                         </button>
                       ))}
                     </div>
-                    {style.pointIcon && style.pointIcon !== 'circle' && (
-                      <p className="text-[10px] text-amber-500 font-semibold px-1 mt-1 leading-relaxed">
-                        ⚠️ {(st as any).vectorTileWarningPointIcon}
-                      </p>
-                    )}
                   </div>
                 </>
               )}
@@ -198,11 +201,6 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                     <select value={style.hatchStyle || 'solid'} onChange={e => onUpdate({ hatchStyle: e.target.value as any })} className={`w-full border rounded-xl px-4 py-3 text-xs font-bold outline-none cursor-pointer transition-all ${cls.select}`}>
                       {Object.entries(st.hatches || {}).map(([k, v]) => <option key={k} value={k}>{v as string}</option>)}
                     </select>
-                    {style.hatchStyle && style.hatchStyle !== 'solid' && (
-                      <p className="text-[10px] text-amber-500 font-semibold px-1 mt-1 leading-relaxed">
-                        ⚠️ {(st as any).vectorTileWarningHatching}
-                      </p>
-                    )}
                   </div>
                   <div className="flex items-center justify-between col-span-full">
                     <label className={`text-[10px] font-black uppercase tracking-widest ${cls.label}`}>{st.showOutline || 'Show border'}</label>
@@ -235,6 +233,8 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
               )}
             </div>
           </div>
+        ) : style.type === 'graduated' ? (
+          <GraduatedStyleEditor layer={layer} onUpdate={onUpdate} st={st as Record<string, string>} cls={cls} />
         ) : (
           /* Categorized mode */
           <div className="space-y-5">
@@ -379,11 +379,6 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                             <option key={k} value={k}>{hv as string}</option>
                           ))}
                         </select>
-                        {(style.categorizedSettings?.[code]?.hatchStyle ?? style.hatchStyle ?? 'solid') !== 'solid' && (
-                          <p className="text-[9px] text-amber-500 font-semibold px-1 mt-1 leading-relaxed">
-                            ⚠️ {(st as any).vectorTileWarningHatching}
-                          </p>
-                        )}
                       </div>
 
                       {(style.categorizedSettings?.[code]?.hatchStyle ?? style.hatchStyle ?? 'solid') !== 'solid' && (
@@ -462,6 +457,18 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
 
           </div>
         )}
+
+        {/* Zoom range */}
+        <div className={`pt-6 border-t ${cls.divider}`}>
+          <ZoomRangeInput
+            label={st.zoomRange || 'Visible zoom range'}
+            minZoom={style.minZoom}
+            maxZoom={style.maxZoom}
+            onChange={onUpdate}
+            st={st as Record<string, string>}
+            cls={cls}
+          />
+        </div>
 
         {/* Labeling Section */}
         <div className={`pt-6 border-t ${cls.divider} space-y-6`}>
@@ -615,6 +622,17 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                     </div>
                   </div>
                 )}
+              </div>
+
+              <div className="sm:col-span-2">
+                <ZoomRangeInput
+                  label={st.labelZoomRange || 'Label zoom range'}
+                  minZoom={style.labelSettings.minZoom}
+                  maxZoom={style.labelSettings.maxZoom}
+                  onChange={range => onUpdate({ labelSettings: { ...style.labelSettings!, ...range } })}
+                  st={st as Record<string, string>}
+                  cls={cls}
+                />
               </div>
             </div>
           )}

@@ -1,19 +1,51 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generateGLLayers, tileLayerNames, translateToGLStyle, LABEL_FONT } from './styleTranslator';
+import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
+import { generateGLLayers, glImages, glLegend, styledAttributes, tileLayerNames, translateToGLStyle, GLYPHS_URL, LABEL_FONT } from './styleTranslator';
 
 // Waystones Cloud tests its copy of this translator against a byte-identical copy of
 // this fixture (lib/provisioner/__fixtures__/gl-style-parity.json).
-type ParityCase = { name: string; excludedLayerIds: string[]; model: any; expected: any[] };
+type ParityCase = { name: string; excludedLayerIds: string[]; model: any; expected: any[]; expectedImages: any; expectedLegend: any[] };
 const fixture: { sourceId: string; cases: ParityCase[] } = JSON.parse(
   readFileSync(join(__dirname, '__fixtures__', 'gl-style-parity.json'), 'utf8'),
 );
 
 describe('GL style parity fixture (shared with Waystones Cloud)', () => {
-  it.each(fixture.cases)('$name', (c) => {
+  it.each(fixture.cases)('$name: layers', (c) => {
     const layers = generateGLLayers(c.model, fixture.sourceId, new Set(c.excludedLayerIds));
     expect(JSON.parse(JSON.stringify(layers))).toEqual(c.expected);
+  });
+
+  it.each(fixture.cases)('$name: sprite images and legend', (c) => {
+    const excluded = new Set(c.excludedLayerIds);
+    expect(glImages(c.model, excluded)).toEqual(c.expectedImages);
+    expect(glLegend(c.model, excluded)).toEqual(c.expectedLegend);
+  });
+
+  it.each(fixture.cases)('$name: a valid MapLibre style', (c) => {
+    const style = {
+      version: 8,
+      glyphs: GLYPHS_URL,
+      sprite: 'https://example.com/sprite',
+      sources: { [fixture.sourceId]: { type: 'vector', url: 'https://example.com/tiles.json' } },
+      layers: c.expected,
+    };
+    expect(validateStyleMin(style as any).map(e => e.message)).toEqual([]);
+  });
+
+  it('lists the attributes the layers classify and label by, so tiling keeps them', () => {
+    const c = fixture.cases.find(c => c.name === 'advanced-styles')!;
+    expect(styledAttributes(c.model)).toEqual(['kind', 'name', 'population', 'use']);
+    expect(styledAttributes(c.model, new Set(['l-rivers', 'l-sites']))).toEqual(['population', 'use']);
+  });
+
+  it('refers only to images that glImages() provides', () => {
+    for (const c of fixture.cases) {
+      const ids = new Set(Object.keys(c.expectedImages));
+      const refs = JSON.stringify(c.expected).match(/ws-[a-z0-9.-]+/g) ?? [];
+      for (const ref of refs) expect(ids.has(ref), `${c.name}: ${ref}`).toBe(true);
+    }
   });
 });
 

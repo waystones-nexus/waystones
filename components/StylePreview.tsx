@@ -61,6 +61,21 @@ const StylePreview: React.FC<StylePreviewProps> = ({ layer, t }) => {
     }
   }
 
+  // Graduated: the drawing shows the first class; the strip below shows them all.
+  const gradClasses = style.type === 'graduated'
+    ? [...(style.graduatedClasses ?? [])].sort((a, b) => a.lower - b.lower)
+    : [];
+  if (gradClasses[0]) {
+    const c = gradClasses[0];
+    color = c.color || color;
+    if (c.fillOpacity !== undefined) fillOpacity = c.fillOpacity;
+    if (c.pointOpacity !== undefined) pointOpacity = c.pointOpacity;
+    if (c.lineOpacity !== undefined) lineOpacity = c.lineOpacity;
+    if (c.lineWidth !== undefined) lineWidth = c.lineWidth;
+    if (c.pointSize !== undefined) pointSize = c.pointSize;
+    if (c.hatchStyle) hatchStyle = c.hatchStyle;
+  }
+
   const isPoint = layer.geometryType.includes('Point');
   const isLine = layer.geometryType.includes('LineString');
   const isPolygon = layer.geometryType.includes('Polygon');
@@ -188,7 +203,11 @@ const StylePreview: React.FC<StylePreviewProps> = ({ layer, t }) => {
         )}
       </svg>
 
-
+      {gradClasses.length > 0 && (
+        <div className="absolute bottom-3 left-3 right-3 flex h-2 rounded-full overflow-hidden" title={gradClasses.map(c => c.label || `${c.lower} – ${c.upper}`).join(' · ')}>
+          {gradClasses.map((c, i) => <div key={i} className="flex-1" style={{ background: c.color || style.simpleColor }} />)}
+        </div>
+      )}
     </div>
   );
 };

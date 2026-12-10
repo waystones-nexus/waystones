@@ -178,6 +178,24 @@ describe('generateViewerIndexHtml', () => {
     expect(viewerIndexHtml).not.toContain('function modelLayerToGLLayers');
   });
 
+  it('embeds the point shapes and hatch patterns the layers refer to, as 2x RGBA', () => {
+    const model = makeModel({
+      layers: [
+        makeLayer('Wells', { id: 'w', geometryType: 'Point', style: { type: 'simple', simpleColor: '#0f766e', pointIcon: 'star', pointSize: 4 } }),
+        makeLayer('Zones', { id: 'z', style: { type: 'simple', simpleColor: '#1d4ed8', hatchStyle: 'cross' } }),
+      ],
+    });
+    const html = generateViewerIndexHtml(model);
+    const images = JSON.parse(html.match(/const STYLE_IMAGES = (.*);\r?\n/)![1]);
+    const refs = JSON.stringify(embeddedLayers(html)).match(/ws-[a-z0-9.-]+/g)!;
+    expect(refs.length).toBe(2);
+    for (const id of refs) {
+      const { w, h, rgba } = images[id];
+      expect(atob(rgba).length).toBe(w * h * 4);
+    }
+    expect(html).toContain('map.addImage(id, { width: img.w, height: img.h, data }, { pixelRatio: 2 })');
+  });
+
   it('keeps a flat fallback for archive layers the model does not style', () => {
     expect(viewerIndexHtml).toContain('function fallbackGLLayers(sourceLayer, color)');
   });
