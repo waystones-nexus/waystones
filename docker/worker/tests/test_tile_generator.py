@@ -191,14 +191,12 @@ class TestTippecanoeCommand:
         cmd = tile_gen.tippecanoe_command(_args(), "/o", self.EXTRACTED, "p")
         assert "--exclude-all" in cmd and "--exclude" not in cmd
 
-    def test_auto_zoom_extends_zooms_with_a_cap(self):
-        cmd = tile_gen.tippecanoe_command(_args(auto_zoom=True), "/o", self.EXTRACTED, "p")
-        assert "--extend-zooms-if-still-dropping-maximum=2" in cmd
-        assert "--extend-zooms-if-still-dropping" not in cmd  # uncapped variant never used
-
-    def test_fixed_zoom_never_extends_zooms(self):
-        cmd = tile_gen.tippecanoe_command(_args(), "/o", self.EXTRACTED, "p")
-        assert not any(c.startswith("--extend-zooms") for c in cmd)
+    def test_never_extends_zooms(self):
+        # Either extend-zooms flag makes tippecanoe write a full extra zoom of temp
+        # data at full precision; it blew up the Natural Earth sample (2026-12-10).
+        for args in (_args(), _args(auto_zoom=True)):
+            cmd = tile_gen.tippecanoe_command(args, "/o", self.EXTRACTED, "p")
+            assert not any(c.startswith("--extend-zooms") for c in cmd)
 
     def test_attribution_from_env(self, monkeypatch):
         monkeypatch.setenv("ATTRIBUTION", "© Kartverket · CC BY 4.0")
