@@ -91,3 +91,16 @@ export const getPgConnectionEnv = (source: SourceConnection): Record<string, str
   }
   return null; // Databricks and GeoPackage have no PG connection
 };
+
+// ============================================================
+// Helper: attribution for the vector tiles — "© Organization · License" from the
+// model metadata. Map clients render TileJSON attribution as HTML, so the
+// user-entered parts are HTML-escaped. Empty without metadata (the worker then uses
+// "Waystones"). Waystones Cloud builds the same text in lib/tiles/attribution.ts.
+// ============================================================
+export const tileAttribution = (model: DataModel): string => {
+  const org = model.metadata?.contactOrganization?.trim();
+  const license = model.metadata?.license?.trim();
+  const text = [org ? `© ${org}` : '', license ?? ''].filter(Boolean).join(' · ').slice(0, 300);
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+};

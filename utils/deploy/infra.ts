@@ -1,7 +1,7 @@
 import {
   DataModel, SourceConnection,
 } from '../../types';
-import { getPgConnectionEnv, hasS3Config, getGpkgFilename } from './_helpers';
+import { getPgConnectionEnv, hasS3Config, getGpkgFilename, tileAttribution } from './_helpers';
 import { toTableName } from '../nameSanitizer';
 
 // ============================================================
@@ -329,6 +329,11 @@ export const generateDockerCompose = (
     compose += `      OUTPUT_TYPE: s3\n`;
     compose += `      OUTPUT_URI: s3://waystones-data/tiles/\n`;
     compose += `      PROJECT_NAME: ${projectNameSlug}\n`;
+    const attribution = tileAttribution(model);
+    if (attribution) {
+      // JSON string = valid YAML double-quoted scalar; "$$" because compose interpolates "$".
+      compose += `      ATTRIBUTION: ${JSON.stringify(attribution.replace(/\$/g, '$$$$'))}\n`;
+    }
     compose += `      AWS_ENDPOINT_URL: http://minio:9000\n`;
     compose += `      AWS_ACCESS_KEY_ID: minioadmin\n`;
     compose += `      AWS_SECRET_ACCESS_KEY: minioadmin\n`;
@@ -445,17 +450,8 @@ export const generateDockerCompose = (
     ports:
       - "8081:80"
     volumes:
+      # index.html carries the model's layer styles, generated at export time.
       - ./viewer/index.html:/usr/share/nginx/html/index.html:ro
-      # The viewer reads this to style tiles the same way Waystones Cloud does
-      # (fill/line/point color, opacity, categorized rules) instead of flat fallback colors.
-      - ./model.json:/usr/share/nginx/html/model.json:ro
-      # NOT :ro — nginx:alpine has no pre-existing file at .../html/model.json (unlike
-      # index.html, which the base image already ships), so Docker must create a brand
-      # new mountpoint file there for the bind mount above. Creating any new file under
-      # a directory whose own mount is read-only fails with EROFS ("make mountpoint ...
-      # read-only file system"), even though the file it's creating is itself only ever
-      # bind-mounted over with a read-only file. index.html works because swapping the
-      # content of an already-existing inode needs no new file to be created first.
       - viewer_www:/usr/share/nginx/html
     depends_on:
       tiles-sync:

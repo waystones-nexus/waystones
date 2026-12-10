@@ -236,6 +236,9 @@ async def handle_internal_task(request: Request, background_tasks: BackgroundTas
         "TILE_LAYERS_JSON": json.dumps(payload["tileLayers"])
             if isinstance(payload.get("tileLayers"), list) and payload["tileLayers"]
             else None,
+        # Attribution for the tiles (TileJSON / PMTiles metadata); the worker
+        # falls back to "Waystones" when it is missing.
+        "ATTRIBUTION": payload.get("attribution") if isinstance(payload.get("attribution"), str) else None,
     }
 
     # Inject S3 credentials if passed (proxy worker often passes these)

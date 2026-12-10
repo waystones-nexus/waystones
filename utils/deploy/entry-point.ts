@@ -51,7 +51,7 @@ export const generateDeployFiles = async (
 
   if (target === 'codespaces') {
     files['.devcontainer/devcontainer.json'] = codespacesTemplates.devcontainerJson;
-    files['viewer/index.html'] = codespacesTemplates.viewerIndexHtml;
+    files['viewer/index.html'] = codespacesTemplates.generateViewerIndexHtml(model);
     files['quickstart.ipynb'] = codespacesTemplates.generateNotebook(model, source);
   }
 

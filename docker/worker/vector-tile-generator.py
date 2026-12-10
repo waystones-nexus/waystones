@@ -16,6 +16,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from urllib.parse import urlparse
 
@@ -233,6 +234,10 @@ def delete_stale_archives(output_prefix: str, keep_filename: str) -> None:
 # ---------------------------------------------------------------------------
 
 AUTO_ZOOM_FLOOR = 12
+# In auto-zoom mode, zoom levels tippecanoe may add beyond its guess while tiles at the
+# top zoom are still too big. Capped, so very dense data can't grow the archive (and the
+# run time) without bound.
+AUTO_ZOOM_EXTEND_MAX = 2
 
 def tippecanoe_command(args, output_path: str, extracted: list, project_name: str) -> list:
     cmd = [
@@ -246,13 +251,16 @@ def tippecanoe_command(args, output_path: str, extracted: list, project_name: st
         "--force",
         "-n", project_name,
         "-N", f"Vector tiles for {project_name}",
-        "-A", "Waystones",
+        "-A", os.environ.get("ATTRIBUTION", "").strip() or "Waystones",
     ]
     if args.auto_zoom:
         # -zg alone picks very low zooms for sparse data (65 castles → z3), and
         # overzoomed z3 tiles place points ~1 km off. Floor the guess at z12; -Bg sets
         # the base zoom to the real guess so sparse points aren't thinned out below z12.
-        cmd.extend(["-zg", f"--smallest-maximum-zoom-guess={AUTO_ZOOM_FLOOR}", "-Bg"])
+        # --drop-densest-as-needed also drops features from top-zoom tiles that are too
+        # big, and those never appear at any zoom; adding a zoom or two keeps them.
+        cmd.extend(["-zg", f"--smallest-maximum-zoom-guess={AUTO_ZOOM_FLOOR}", "-Bg",
+                    f"--extend-zooms-if-still-dropping-maximum={AUTO_ZOOM_EXTEND_MAX}"])
     else:
         cmd.extend(["-z", str(args.max_zoom)])
     if args.simplification is not None:
@@ -267,6 +275,72 @@ def tippecanoe_command(args, output_path: str, extracted: list, project_name: st
     for _, mvt_name, path in extracted:
         cmd.extend(["-L", f"{mvt_name}:{path}"])
     return cmd
+
+# tippecanoe reports a tile that is too big ("tile 14/8800/5000 size is 612345 with
+# detail 12, >500000", or "... has 210000 (estimated ...) features, >200000"), then the
+# fix it tries next; "Going to try keeping ..." means it drops features from that tile.
+_TOO_BIG_TILE = re.compile(r"^tile (\d+)/\d+/\d+ (?:size is|has) ")
+_DROPPING = "Going to try keeping"
+
+def scan_tippecanoe_line(line: str, state: dict) -> None:
+    """Track the zooms at which tippecanoe dropped features (state["dropped"])."""
+    line = line.strip()
+    m = _TOO_BIG_TILE.match(line)
+    if m:
+        state["zoom"] = int(m.group(1))
+    elif line.startswith(_DROPPING) and state.get("zoom") is not None:
+        state.setdefault("dropped", set()).add(state["zoom"])
+
+def run_tippecanoe(cmd: list, timeout: int) -> tuple:
+    """
+    Run tippecanoe, passing its stderr through unchanged (progress filtering happens
+    upstream in server_wrapper.py) while noting where it dropped features.
+    Returns (returncode, dropped_zooms). Raises subprocess.TimeoutExpired.
+    """
+    state = {"zoom": None, "dropped": set()}
+    proc = subprocess.Popen(cmd, stderr=subprocess.PIPE, text=True, errors="replace")
+
+    def pump():
+        for line in proc.stderr:
+            sys.stderr.write(line)
+            sys.stderr.flush()
+            try:
+                scan_tippecanoe_line(line, state)
+            except Exception:
+                pass  # best effort: never let the scan affect the run
+
+    reader = threading.Thread(target=pump, daemon=True)
+    reader.start()
+    try:
+        returncode = proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        reader.join(5)
+        raise
+    reader.join(5)
+    return returncode, state["dropped"]
+
+def pmtiles_max_zoom(path: str):
+    """Max zoom from a PMTiles v3 header (byte 101), or None if it can't be read."""
+    try:
+        with open(path, "rb") as f:
+            header = f.read(127)
+        if len(header) == 127 and header[:7] == b"PMTiles" and header[7] == 3:
+            return header[101]
+    except OSError:
+        pass
+    return None
+
+def drop_warnings(dropped_zooms: set, max_zoom) -> list:
+    """A warning when features were dropped at the archive's top zoom, where they are lost."""
+    if max_zoom is None or max_zoom not in dropped_zooms:
+        return []
+    return [
+        f"Some features were dropped at zoom {max_zoom}, the highest zoom, to keep tiles "
+        "under the size limit, so they don't appear on the map. Raise the max zoom, use "
+        "automatic zoom, or exclude attributes you don't need."
+    ]
 
 # ---------------------------------------------------------------------------
 # Main
@@ -344,15 +418,18 @@ def main():
         zoom_label = f"Z{args.min_zoom}-auto" if args.auto_zoom else f"Z{args.min_zoom}-Z{args.max_zoom}"
         print(f"[tiles] Tiling {len(extracted)} layer(s) into {output_filename} ({zoom_label})...", flush=True)
         try:
-            result = subprocess.run(tile_cmd, timeout=tile_timeout)
+            returncode, dropped_zooms = run_tippecanoe(tile_cmd, tile_timeout)
         except subprocess.TimeoutExpired:
             print(f"[tiles] ERROR: tippecanoe exceeded {tile_timeout}s. Try a lower max zoom or exclude attributes.", file=sys.stderr, flush=True)
             sys.exit(1)
-        if result.returncode != 0:
+        if returncode != 0:
             print("[tiles] ERROR: tippecanoe failed.", file=sys.stderr, flush=True)
             sys.exit(1)
 
         total_bytes = os.path.getsize(combined_pmtiles)
+        warnings = drop_warnings(dropped_zooms, pmtiles_max_zoom(combined_pmtiles))
+        for w in warnings:
+            print(f"[tiles] WARNING: {w}", flush=True)
 
         # Step 3: Deliver output. Archive first, manifest last, so the manifest never
         # points at an archive that isn't there yet.
@@ -365,6 +442,8 @@ def main():
         }
         if skipped:
             manifest["skipped_layers"] = skipped
+        if warnings:
+            manifest["warnings"] = warnings
 
         if is_s3_output:
             dst_path = f"{output_prefix.rstrip('/')}/{output_filename}"
@@ -389,7 +468,7 @@ def main():
         # ── Write Metrics for main.py callback ───────────────────────────────
         try:
             with open(os.environ.get("PEON_METRICS_PATH", "/tmp/.peon-metrics.json"), "w") as f:
-                json.dump({"totalBytes": total_bytes, "skippedLayers": skipped}, f)
+                json.dump({"totalBytes": total_bytes, "skippedLayers": skipped, "warnings": warnings}, f)
         except Exception as e:
             print(f"[tiles] Warning: Failed to write metrics file: {e}", flush=True)
 
