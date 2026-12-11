@@ -273,7 +273,12 @@ export const generateQgisProject = (
         const attrProperty = layer.properties.find(p => p.id === layer.style.propertyId);
         const attrName = attrProperty ? attrProperty.name : '';
         const sp = attrProperty;
-        const vals = sp?.fieldType.kind === 'codelist' && sp.fieldType.mode === 'inline' ? sp.fieldType.values : [];
+        const codelistVals = sp?.fieldType.kind === 'codelist' && sp.fieldType.mode === 'inline' ? sp.fieldType.values : [];
+
+        // Support both inline-codelist values and free-form values from categorizedValues
+        const vals: Array<{ code: string; label: string }> = codelistVals.length > 0
+          ? codelistVals.map(v => ({ code: v.code, label: v.label || v.code }))
+          : (layer.style.categorizedValues || Object.keys(layer.style.categorizedSettings || {})).map(v => ({ code: v, label: v }));
 
         const categories: string[] = [];
         const symbols: string[] = [];
@@ -287,11 +292,11 @@ export const generateQgisProject = (
             color: catSettings?.color || legacyColor || layer.style.simpleColor
           };
 
-          categories.push(`            <category render="true" symbol="${vIndex}" value="${v.code}" label="${v.label || v.code}"/>`);
+          categories.push(`            <category render="true" symbol="${vIndex}" value="${xmlAttr(String(v.code))}" label="${xmlAttr(String(v.label))}"/>`);
           symbols.push(buildSymbolXml(symbolStyle, vIndex.toString()));
         });
 
-        rendererXml = `<renderer-v2 attr="${attrName}" type="categorizedSymbol" enableorderby="0" forceraster="0">
+        rendererXml = `<renderer-v2 attr="${xmlAttr(attrName)}" type="categorizedSymbol" enableorderby="0" forceraster="0">
           <categories>
 ${categories.join('\n')}
           </categories>
@@ -315,7 +320,7 @@ ${symbols.join('\n')}
           symbols.push(buildSymbolXml({ ...c, color: c.color || layer.style.simpleColor }, i.toString()));
         });
 
-        rendererXml = `<renderer-v2 attr="${attrName}" type="graduatedSymbol" graduatedMethod="GraduatedColor" enableorderby="0" forceraster="0">
+        rendererXml = `<renderer-v2 attr="${xmlAttr(attrName)}" type="graduatedSymbol" graduatedMethod="GraduatedColor" enableorderby="0" forceraster="0">
           <ranges>
 ${ranges.join('\n')}
           </ranges>
@@ -372,7 +377,7 @@ ${symbols.join('\n')}
             fontSize="${ls.fontSize || 10}"
             fontSizeUnit="Point"
             textColor="${qColor}"
-            fieldName="${fieldName}"
+            fieldName="${xmlAttr(fieldName)}"
             fontWeight="50"
             fontItalic="0"
             fontUnderline="0"

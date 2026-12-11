@@ -237,3 +237,24 @@ describe('generateQgisProject: opacity', () => {
     expect(alpha(xml, 'marker', '1')).toBe('0.4');
   });
 });
+
+// Same case as waystones-cloud/lib/config-generators/qgis.test.ts.
+describe('generateQgisProject: names and values from the data', () => {
+  it('draws categories of a plain field and escapes column names and values in the XML', () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [makeLayer('Places', {
+        properties: [{ id: 'kind', name: 'Kind "A&B"', fieldType: { kind: 'primitive', baseType: 'string' } } as any],
+        style: {
+          type: 'categorized', simpleColor: '#00f', propertyId: 'kind',
+          categorizedValues: ['Bed & Breakfast', '<none>'],
+          categorizedSettings: { 'Bed & Breakfast': { color: '#f00' }, '<none>': { color: '#0f0' } },
+          labelSettings: { enabled: true, propertyId: 'kind', fontSize: 10, color: '#000', fontFamily: 'Arial', haloEnabled: false, haloSize: 1, haloColor: '#fff' },
+        } as any,
+      })],
+    }));
+    expect(xml).toContain('attr="Kind &quot;A&amp;B&quot;"');
+    expect(xml).toContain('value="Bed &amp; Breakfast" label="Bed &amp; Breakfast"');
+    expect(xml).toContain('value="&lt;none&gt;"');
+    expect(xml).toContain('fieldName="Kind &quot;A&amp;B&quot;"');
+  });
+});
