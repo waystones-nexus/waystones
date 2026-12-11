@@ -258,3 +258,38 @@ describe('generateQgisProject: names and values from the data', () => {
     expect(xml).toContain('fieldName="Kind &quot;A&amp;B&quot;"');
   });
 });
+
+describe('generateQgisProject: metadata for GetCapabilities', () => {
+  it('writes the layer title, abstract and keywords, escaped', () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [makeLayer('roads', { title: 'Roads & paths', description: 'All <public> roads', keywords: ['transport', 'A&B'] })],
+    }));
+    expect(xml).toContain('<title>Roads &amp; paths</title>');
+    expect(xml).toContain('<abstract>All &lt;public&gt; roads</abstract>');
+    expect(xml).toContain('<keywordList><value>transport</value><value>A&amp;B</value></keywordList>');
+  });
+
+  it('falls back to the layer name and leaves out empty metadata', () => {
+    const xml = generateQgisProject(makeModel());
+    expect(xml).toContain('<title>Roads</title>');
+    expect(xml).not.toContain('<abstract>');
+    expect(xml).not.toContain('<keywordList>');
+    expect(xml).not.toContain('WMSServiceAbstract');
+    expect(xml).not.toContain('WMSContactMail');
+  });
+
+  it('writes the service abstract, keywords and contact', () => {
+    const xml = generateQgisProject(makeModel({
+      name: 'Roads & rivers',
+      description: 'City data',
+      metadata: { keywords: ['roads', ' '], contactName: 'Kari', contactOrganization: 'Kommune', contactEmail: 'gis@example.org' } as any,
+    }));
+    expect(xml).toContain('<WMSServiceTitle type="QString">Roads &amp; rivers</WMSServiceTitle>');
+    expect(xml).toContain('projectname="Roads &amp; rivers"');
+    expect(xml).toContain('<WMSServiceAbstract type="QString">City data</WMSServiceAbstract>');
+    expect(xml).toMatch(/<WMSKeywordList type="QStringList">\s*<value>roads<\/value>\s*<\/WMSKeywordList>/);
+    expect(xml).toContain('<WMSContactPerson type="QString">Kari</WMSContactPerson>');
+    expect(xml).toContain('<WMSContactOrganization type="QString">Kommune</WMSContactOrganization>');
+    expect(xml).toContain('<WMSContactMail type="QString">gis@example.org</WMSContactMail>');
+  });
+});

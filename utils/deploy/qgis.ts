@@ -91,6 +91,22 @@ const scaleRange = (minZoom?: number, maxZoom?: number) => ({
 const xmlAttr = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Service metadata from Service details, for GetCapabilities. Empty values are
+// left out so QGIS Server falls back to its defaults.
+const wmsServiceMetadata = (model: DataModel): string => {
+  const meta = model.metadata;
+  const text = (tag: string, value?: string) =>
+    value?.trim() ? `    <${tag} type="QString">${xmlAttr(value.trim())}</${tag}>\n` : '';
+  const keywords = meta?.keywords?.filter((k) => k.trim()) ?? [];
+  return text('WMSServiceAbstract', model.description) +
+    (keywords.length
+      ? `    <WMSKeywordList type="QStringList">\n${keywords.map((k) => `      <value>${xmlAttr(k.trim())}</value>`).join('\n')}\n    </WMSKeywordList>\n`
+      : '') +
+    text('WMSContactPerson', meta?.contactName) +
+    text('WMSContactOrganization', meta?.contactOrganization) +
+    text('WMSContactMail', meta?.contactEmail);
+};
+
 // ============================================================
 // Generate source-aware QGIS project
 // PostGIS/Supabase → postgres layer source
@@ -417,7 +433,9 @@ ${symbols.join('\n')}
         <provider encoding="UTF-8">${providerKey}</provider>
         <layername>${layer.name}</layername>
         <shortname>${sourceTable}</shortname>
-        <title>${layer.name}</title>
+        <title>${xmlAttr(layer.title || layer.name)}</title>${layer.description ? `
+        <abstract>${xmlAttr(layer.description)}</abstract>` : ''}${layer.keywords?.length ? `
+        <keywordList>${layer.keywords.map((k) => `<value>${xmlAttr(k)}</value>`).join('')}</keywordList>` : ''}
         <crs>
           ${buildSpatialRefSys(authid)}
         </crs>
@@ -433,7 +451,7 @@ ${symbols.join('\n')}
   const safeModelName = model.name.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'root';
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<qgis projectname="${model.name}" version="3.34">
+<qgis projectname="${xmlAttr(model.name ?? '')}" version="3.34">
   <projectCrs>
     ${buildSpatialRefSys(authid)}
   </projectCrs>
@@ -444,8 +462,8 @@ ${treeLayers.join('\n')}
 ${mapLayers.join('\n')}
   </projectlayers>
   <properties>
-    <WMSServiceTitle type="QString">${model.name}</WMSServiceTitle>
-    <WMSRootName type="QString">${safeModelName}</WMSRootName>
+    <WMSServiceTitle type="QString">${xmlAttr(model.name ?? '')}</WMSServiceTitle>
+${wmsServiceMetadata(model)}    <WMSRootName type="QString">${safeModelName}</WMSRootName>
     <WMSCrsList type="QStringList">
 ${wmsCrsList}
     </WMSCrsList>${wmsExtent ? `
