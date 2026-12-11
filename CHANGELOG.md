@@ -6,6 +6,10 @@ Changes to the managed service are in the [Waystones Cloud changelog](https://gi
 
 ## 2026-12 — December 2026
 
+> [!WARNING]
+> **Heads up**
+> - In the QGIS project (WMS), points and lines now use their own opacity (point or line), not the fill opacity. A category or class without its own opacity takes the layer's, as in the vector tiles. This applies from the next kit export.
+
 **Style editor**
 
 - A **Graduated** renderer colours features by number ranges, with a helper that splits the values into equal intervals.

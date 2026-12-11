@@ -204,3 +204,36 @@ describe('generateQgisProject: graduated styles', () => {
     expect(xml).toContain('type="singleSymbol"');
   });
 });
+
+describe('generateQgisProject: opacity', () => {
+  const alpha = (xml: string, type: string, name: string) =>
+    xml.match(new RegExp(`<symbol alpha="([^"]+)" type="${type}" name="${name}">`))![1];
+
+  it('draws points and lines with their own opacity, not the fill opacity', () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [
+        makeLayer('Sites', { geometryType: 'Point', style: { type: 'simple', simpleColor: '#00f', fillOpacity: 0.5, pointOpacity: 0.7 } as any }),
+        makeLayer('Roads', { geometryType: 'LineString', style: { type: 'simple', simpleColor: '#00f', fillOpacity: 0.5, lineOpacity: 0.3 } as any }),
+      ],
+    }));
+    expect(alpha(xml, 'marker', '0')).toBe('0.7');
+    expect(alpha(xml, 'line', '0')).toBe('0.3');
+  });
+
+  it("gives a category without its own opacity the layer's", () => {
+    const xml = generateQgisProject(makeModel({
+      layers: [makeLayer('Sites', {
+        geometryType: 'Point',
+        // This generator draws categories from an inline code list.
+        properties: [{ id: 'kind', name: 'kind', fieldType: { kind: 'codelist', mode: 'inline', values: [{ code: 'a', label: 'a' }, { code: 'b', label: 'b' }] } } as any],
+        style: {
+          type: 'categorized', simpleColor: '#00f', propertyId: 'kind', pointOpacity: 0.4,
+          categorizedValues: ['a', 'b'],
+          categorizedSettings: { a: { color: '#f00', pointOpacity: 0.9 }, b: { color: '#0f0' } },
+        } as any,
+      })],
+    }));
+    expect(alpha(xml, 'marker', '0')).toBe('0.9');
+    expect(alpha(xml, 'marker', '1')).toBe('0.4');
+  });
+});
