@@ -29,6 +29,7 @@ Changes to the managed service are in the [Waystones Cloud changelog](https://gi
 - The vector tile style draws point shapes and hatching from sprite images, and adds graduated classes, zoom ranges, label placement and a legend.
 - The QGIS project (WMS) gets graduated styles and layer and label scale ranges.
 - The QGIS project draws categories of any field, not only of a field with an inline code list, and escapes field names, category values and label fields, so values with &, < or quotes no longer break it.
+- The QGIS project shows each layer's title, description and keywords in GetCapabilities, with the model's description, keywords and contact. Layer names stay the table names.
 - Labels in vector tiles use Noto Sans Bold and now show. Categories with numeric values match their features.
 - The Codespaces map viewer builds its layers when the kit is exported.
 - Tiles carry an attribution from the model's organisation and licence, and dropped features are reported as warnings.
