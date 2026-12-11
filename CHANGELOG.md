@@ -10,6 +10,11 @@ Changes to the managed service are in the [Waystones Cloud changelog](https://gi
 > **Heads up**
 > - In the QGIS project (WMS), points and lines now use their own opacity (point or line), not the fill opacity. A category or class without its own opacity takes the layer's, as in the vector tiles. This applies from the next kit export.
 
+**Designer**
+
+- **Try the sample** loads EV charging stations, ferry routes and national parks in Norway from OpenStreetMap, the data of the Waystones Cloud demo, instead of Natural Earth countries and cities. World-wide country polygons were slow to tile. The sample opens styled like the demo: chargers by brand, car and passenger ferries, hatched parks with names.
+- ODbL 1.0, OpenStreetMap's licence, can be picked as a model's licence.
+
 **Style editor**
 
 - A **Graduated** renderer colours features by number ranges, with a helper that splits the values into equal intervals.

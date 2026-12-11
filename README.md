@@ -36,7 +36,7 @@ Waystones converts geospatial data models into production-ready OGC API and WMS 
 ### 🔗 Open From a Link
 **Share a model or dataset as a URL.**
 - **Deep links**: `https://waystones.app/?model=<url>` opens a model (`.json`, `.yaml`) or a dataset (`.gpkg`, GeoJSON, an OGC API `/collections` response) straight in the designer, which makes it easy to link examples from docs and tutorials. The file must be publicly reachable and allow cross-origin requests (CORS).
-- **Sample data**: No data at hand? **Try the sample** on the landing page loads Natural Earth countries and populated places (public domain), bundled at [`public/samples/natural-earth.gpkg`](public/samples/natural-earth.gpkg).
+- **Sample data**: No data at hand? **Try the sample** on the landing page loads EV charging stations, ferry routes and national parks in Norway from OpenStreetMap (© OpenStreetMap contributors, ODbL), bundled at [`public/samples/norway-sample.gpkg`](public/samples/norway-sample.gpkg).
 
 ### 🔍 GitHub Integration
 **Version control and collaborative workflows.**
