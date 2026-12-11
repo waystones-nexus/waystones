@@ -149,7 +149,10 @@ export const generateQgisProject = (
       const isPolygon = !isPoint && !isLine;
 
       const buildSymbolXml = (symbolStyle: any, name: string = "0") => {
-        const opacity = symbolStyle.fillOpacity !== undefined ? symbolStyle.fillOpacity : 1;
+        // Each geometry's own opacity; a category or class without one takes the layer's, as in the tiles.
+        const pointOpacity = symbolStyle.pointOpacity ?? layer.style.pointOpacity ?? 1;
+        const lineOpacity = symbolStyle.lineOpacity ?? layer.style.lineOpacity ?? 1;
+        const fillOpacity = symbolStyle.fillOpacity ?? layer.style.fillOpacity ?? 1;
         const colorHex = symbolStyle.color || symbolStyle.simpleColor || '#3b82f6';
         const rgb = hexToRgb(colorHex);
         const qColor = `${rgb.r},${rgb.g},${rgb.b},255`;
@@ -183,7 +186,7 @@ export const generateQgisProject = (
         const fillStyle = qHatchStyles[hatchStyle] || 'solid';
 
         if (isPoint) {
-          return `<symbol alpha="${opacity}" type="marker" name="${name}">
+          return `<symbol alpha="${pointOpacity}" type="marker" name="${name}">
             <layer class="SimpleMarker">
               <prop k="name" v="${markerName}"/>
               <prop k="color" v="${qColor}"/>
@@ -194,7 +197,7 @@ export const generateQgisProject = (
             </layer>
           </symbol>`;
         } else if (isLine) {
-          return `<symbol alpha="${opacity}" type="line" name="${name}">
+          return `<symbol alpha="${lineOpacity}" type="line" name="${name}">
             <layer class="SimpleLine">
               <prop k="line_color" v="${qColor}"/>
               <prop k="line_width" v="${lineWidth}"/>
@@ -244,12 +247,12 @@ export const generateQgisProject = (
               patternLayers = createPatternLayer(angle, hatchSpacing, hatchThickness);
             }
 
-            return `<symbol alpha="${opacity}" type="fill" name="${name}">
+            return `<symbol alpha="${fillOpacity}" type="fill" name="${name}">
               ${patternLayers}
               ${polygonOutlineLayer}
             </symbol>`;
           } else {
-            return `<symbol alpha="${opacity}" type="fill" name="${name}">
+            return `<symbol alpha="${fillOpacity}" type="fill" name="${name}">
               <layer class="SimpleFill">
                 <prop k="color" v="${qColor}"/>
                 <prop k="style" v="${fillStyle}"/>
