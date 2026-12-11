@@ -39,9 +39,11 @@ import {
 } from './utils/importUtils';
 import { validateModel } from './utils/validationUtils';
 import { ImportValidationResult as FullValidationResult } from './types';
+import { applySampleStyle, SAMPLE_DESCRIPTION, SAMPLE_KEYWORDS, SAMPLE_LICENSE, SAMPLE_ORGANIZATION } from './utils/sampleStyle';
 
-// Natural Earth countries and populated places (public domain), served from public/samples
-const SAMPLE_GPKG_URL = '/samples/natural-earth.gpkg';
+// EV charging, ferry routes and national parks in Norway from OpenStreetMap (ODbL),
+// the Waystones Cloud demo's data, served from public/samples
+const SAMPLE_GPKG_URL = '/samples/norway-sample.gpkg';
 
 const App: React.FC = () => {
   const { triggerQuestWhisper, triggerWhisper, triggerActionWhisper, updateQuests, addLog } = useAmbient();
@@ -408,7 +410,7 @@ const App: React.FC = () => {
   };
 
   // Quick publish: drop a GeoPackage → infer → quick-publish flow
-  const handleGpkgDrop = async (file: File) => {
+  const handleGpkgDrop = async (file: File, opts: { sample?: boolean } = {}) => {
     triggerActionWhisper('import_start');
     setIsParsingGpkg(true);
     // Clear any existing validation state to prevent stale data
@@ -432,6 +434,14 @@ const App: React.FC = () => {
             northBoundLatitude: summary.bbox.north.toString(),
           },
         };
+      }
+      // The bundled sample opens styled like the Waystones Cloud demo, with OSM's licence
+      if (opts.sample) {
+        applySampleStyle(model);
+        model.description = SAMPLE_DESCRIPTION;
+        if (model.metadata) {
+          model.metadata = { ...model.metadata, license: SAMPLE_LICENSE, keywords: SAMPLE_KEYWORDS, contactOrganization: SAMPLE_ORGANIZATION };
+        }
       }
       // Add model to list
       setModels(prev => {
@@ -499,6 +509,23 @@ const App: React.FC = () => {
     } finally {
       setIsParsingGpkg(false);
     }
+  };
+
+  // The bundled sample, opened like a dropped file but styled (utils/sampleStyle.ts)
+  const handleTrySample = async () => {
+    setIsParsingGpkg(true);
+    let file: File;
+    try {
+      const res = await fetch(SAMPLE_GPKG_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      file = new File([await res.blob()], SAMPLE_GPKG_URL.split('/').pop()!);
+    } catch (err) {
+      setIsParsingGpkg(false);
+      alert(t.linkImportError);
+      console.error(err);
+      return;
+    }
+    await handleGpkgDrop(file, { sample: true });
   };
 
   const linkImportStarted = useRef(false);
@@ -587,7 +614,7 @@ const App: React.FC = () => {
             t={t}
             models={models}
             onDropGpkg={handleGpkgDrop}
-            onTrySample={() => handleImportFromLink(SAMPLE_GPKG_URL)}
+            onTrySample={handleTrySample}
             onNewModel={handleNewModel}
             onImportFile={() => fileInputRef.current?.click()}
             onImportUrl={() => setShowUrlImport(true)}
