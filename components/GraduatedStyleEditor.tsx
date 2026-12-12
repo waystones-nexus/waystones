@@ -80,7 +80,7 @@ const GraduatedStyleEditor: React.FC<GraduatedStyleEditorProps> = ({ layer, onUp
               <button
                 onClick={() => canMake && setClasses(equalIntervalClasses(minN, maxN, count, rampFrom, rampTo))}
                 disabled={!canMake}
-                className="px-3 py-2 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-indigo-500 transition-colors disabled:opacity-40"
+                className="px-3 py-2 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-indigo-700 transition-colors disabled:opacity-40"
               >
                 {st.makeClasses || 'Make classes'}
               </button>
@@ -118,7 +118,7 @@ const GraduatedStyleEditor: React.FC<GraduatedStyleEditorProps> = ({ layer, onUp
                 const width = last ? last.upper - last.lower || 1 : 10;
                 setClasses([...classes, { lower: last ? last.upper : 0, upper: last ? last.upper + width : 10, color: last?.color || '#6366F1' }]);
               }}
-              className="px-3 py-2 bg-indigo-600 text-white text-xs font-black rounded-xl hover:bg-indigo-500 transition-colors"
+              className="px-3 py-2 bg-indigo-600 text-white text-xs font-black rounded-xl hover:bg-indigo-700 transition-colors"
             >
               {st.addClass || 'Add class'}
             </button>

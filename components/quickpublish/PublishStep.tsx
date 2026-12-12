@@ -343,7 +343,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
             type="button"
             onClick={handleOpenCloud}
             disabled={cloudHandoffLoading}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-black text-xs uppercase tracking-[0.15em] active:scale-95 transition-all shadow-lg shadow-indigo-100 outline-none focus:ring-4 focus:ring-indigo-500/20"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-black text-xs uppercase tracking-[0.15em] active:scale-95 transition-all shadow-lg shadow-indigo-100 outline-none focus:ring-4 focus:ring-indigo-500/20"
           >
             {cloudHandoffLoading
               ? <RefreshCw size={14} className="animate-spin" />
@@ -500,12 +500,12 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
             {publishResult.prUrl ? d.prCreatedDesc : d.directPushDesc}
           </p>
           {publishResult.prUrl && (
-            <a href={publishResult.prUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-black uppercase tracking-widest hover:bg-indigo-500 transition-all active:scale-95">
+            <a href={publishResult.prUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-black uppercase tracking-widest hover:bg-indigo-700 transition-all active:scale-95">
               <ExternalLink size={14} /> {d.viewPR}
             </a>
           )}
           {!publishResult.prUrl && publishResult.commitSha && (
-            <a href={`https://github.com/${ghRepo}/commit/${publishResult.commitSha}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-black uppercase tracking-widest hover:bg-indigo-500 transition-all active:scale-95">
+            <a href={`https://github.com/${ghRepo}/commit/${publishResult.commitSha}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-black uppercase tracking-widest hover:bg-indigo-700 transition-all active:scale-95">
               <ExternalLink size={14} /> {d.viewCommit}
             </a>
           )}
@@ -575,7 +575,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
               type="button"
               onClick={handlePublish}
               disabled={!ghRepo || !getEffectiveToken() || publishStatus === 'loading'}
-              className="px-8 py-3.5 rounded-2xl bg-indigo-600 text-white font-black text-xs uppercase tracking-[0.15em] hover:bg-indigo-500 active:scale-95 transition-all shadow-lg shadow-indigo-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 outline-none focus:ring-4 focus:ring-indigo-500/20"
+              className="px-8 py-3.5 rounded-2xl bg-indigo-600 text-white font-black text-xs uppercase tracking-[0.15em] hover:bg-indigo-700 active:scale-95 transition-all shadow-lg shadow-indigo-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 outline-none focus:ring-4 focus:ring-indigo-500/20"
             >
               {publishStatus === 'loading' ? (
                 <React.Fragment><RefreshCw size={16} className="animate-spin" /> {d.publishing}</React.Fragment>
