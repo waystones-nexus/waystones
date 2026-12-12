@@ -156,7 +156,7 @@ const FitBoundsButton = ({ bounds, t }: { bounds: L.LatLngBoundsExpression | nul
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); map.fitBounds(bounds, { padding: [10, 10] }); }}
       onMouseDown={e => e.stopPropagation()}
       title={t.fitToBounds}
-      className="p-2 rounded-lg transition-all duration-200 flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"
+      className="p-2 rounded-lg transition-all duration-200 flex items-center justify-center text-slate-400 hover:text-indigo-ink hover:bg-indigo-50"
     >
       <Maximize size={18} strokeWidth={2} />
     </button>
@@ -170,7 +170,7 @@ const WorldViewButton = ({ t }: { t: Translations['bboxEditor'] }) => {
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); map.setView([20, 0], 1); }}
       onMouseDown={e => e.stopPropagation()}
       title={t.worldView}
-      className="p-2 rounded-lg transition-all duration-200 flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"
+      className="p-2 rounded-lg transition-all duration-200 flex items-center justify-center text-slate-400 hover:text-indigo-ink hover:bg-indigo-50"
     >
       <Globe size={18} strokeWidth={2} />
     </button>
@@ -196,7 +196,7 @@ const ZoomButton = ({ type, t }: { type: 'in' | 'out', t: Translations['bboxEdit
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (type === 'in') map.zoomIn(); else map.zoomOut(); }}
       onMouseDown={e => e.stopPropagation()}
       title={label}
-      className="p-2 rounded-lg transition-all duration-200 flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"
+      className="p-2 rounded-lg transition-all duration-200 flex items-center justify-center text-slate-400 hover:text-indigo-ink hover:bg-indigo-50"
     >
       {type === 'in' ? <Plus size={18} strokeWidth={2} /> : <Minus size={18} strokeWidth={2} />}
     </button>
@@ -216,7 +216,7 @@ const Handle = ({ position, type, activeHandle, setActiveHandle }: { position: L
       pathOptions={{
         fillColor: 'white',
         fillOpacity: 1,
-        color: activeHandle === type ? '#4F46E5' : '#6366F1',
+        color: activeHandle === type ? '#32127A' : '#4C33A2',
         weight: activeHandle === type ? 3 : 2,
         className: 'transition-all duration-150 shadow-sm'
       }}
@@ -390,7 +390,7 @@ const BboxEditor: React.FC<BboxEditorProps> = ({ spatialExtent: rawSpatialExtent
           />
           {bounds && (
             <>
-              <Rectangle bounds={bounds} pathOptions={{ color: '#6366F1', weight: 2, fillColor: '#6366F1', fillOpacity: 0.1, dashArray: isDrawing ? '5, 5' : undefined }} />
+              <Rectangle bounds={bounds} pathOptions={{ color: '#4C33A2', weight: 2, fillColor: '#4C33A2', fillOpacity: 0.1, dashArray: isDrawing ? '5, 5' : undefined }} />
               {!isDrawing && mode === 'draw' && displayExt && (
                 <>
                   <Handle position={[parse(displayExt.northBoundLatitude), parse(displayExt.westBoundLongitude)]} type="nw" activeHandle={activeHandle} setActiveHandle={setActiveHandle} />
@@ -407,8 +407,8 @@ const BboxEditor: React.FC<BboxEditorProps> = ({ spatialExtent: rawSpatialExtent
           )}
           <div className="absolute top-3 left-3 z-[1000] flex items-center gap-2" onMouseDown={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
             <div className="flex items-center bg-white/90 backdrop-blur-md rounded-xl border border-slate-200/60 shadow-xl p-1 translation-all duration-200 gap-1 ring-1 ring-black/[0.03]">
-              <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMode('pan'); }} onMouseDown={e => e.stopPropagation()} title={b.pan} className={`p-2 rounded-lg transition-all duration-200 flex items-center justify-center ${mode === 'pan' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-indigo-600 hover:bg-indigo-50'}`}><MousePointer2 size={18} strokeWidth={2} /></button>
-              <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMode('draw'); }} onMouseDown={e => e.stopPropagation()} title={b.drawExtent} className={`p-2 rounded-lg transition-all duration-200 flex items-center justify-center ${mode === 'draw' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-indigo-600 hover:bg-indigo-50'}`}><Square size={18} strokeWidth={2} /></button>
+              <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMode('pan'); }} onMouseDown={e => e.stopPropagation()} title={b.pan} className={`p-2 rounded-lg transition-all duration-200 flex items-center justify-center ${mode === 'pan' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-indigo-ink hover:bg-indigo-50'}`}><MousePointer2 size={18} strokeWidth={2} /></button>
+              <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMode('draw'); }} onMouseDown={e => e.stopPropagation()} title={b.drawExtent} className={`p-2 rounded-lg transition-all duration-200 flex items-center justify-center ${mode === 'draw' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-indigo-ink hover:bg-indigo-50'}`}><Square size={18} strokeWidth={2} /></button>
               <div className="w-[1px] h-4 bg-slate-200 mx-0.5" />
               <ZoomButton type="in" t={b} /><ZoomButton type="out" t={b} />
               <div className="w-[1px] h-4 bg-slate-200 mx-0.5" />
@@ -435,11 +435,11 @@ const BboxEditor: React.FC<BboxEditorProps> = ({ spatialExtent: rawSpatialExtent
       <div className="bg-slate-50/50 rounded-2xl p-4 border border-slate-100 flex flex-col gap-4">
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-indigo-50 flex items-center justify-center text-indigo-600"><Compass size={14} /></div>
+            <div className="w-6 h-6 rounded-md bg-indigo-50 flex items-center justify-center text-indigo-ink"><Compass size={14} /></div>
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{b.coordinates} ({modelCrs || 'WGS84'})</span>
           </div>
           {inputsValid && (
-            <button onClick={() => { navigator.clipboard.writeText(`[${localInputs.westBoundLongitude}, ${localInputs.southBoundLatitude}, ${localInputs.eastBoundLongitude}, ${localInputs.northBoundLatitude}]`); }} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700 transition-colors flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-sm active:scale-95 transition-all">
+            <button onClick={() => { navigator.clipboard.writeText(`[${localInputs.westBoundLongitude}, ${localInputs.southBoundLatitude}, ${localInputs.eastBoundLongitude}, ${localInputs.northBoundLatitude}]`); }} className="text-[10px] font-bold text-indigo-ink hover:text-indigo-600 transition-colors flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-sm active:scale-95 transition-all">
               {b.copy} [W,S,E,N]
             </button>
           )}

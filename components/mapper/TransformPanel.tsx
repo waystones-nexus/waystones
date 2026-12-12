@@ -392,13 +392,13 @@ const TransformPanel: React.FC<TransformPanelProps> = ({
 
             <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm space-y-8 h-fit sticky top-8">
                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 border border-indigo-100 shrink-0"><Settings2 size={24}/></div>
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-ink border border-indigo-100 shrink-0"><Settings2 size={24}/></div>
                   <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest">ETL Engine</h4>
                </div>
 
                <div className="space-y-6">
                   <div className="space-y-2">
-                     <div className="flex items-center gap-2 text-indigo-700">
+                     <div className="flex items-center gap-2 text-indigo-600">
                         <Shield size={16} />
                         <h5 className="text-[10px] font-black uppercase tracking-widest">{targetType === 'postgis' ? (t.mapper?.dbMigration || 'Database-migrering') : (t.mapper?.simpleFileMig || 'Filkonvertering')}</h5>
                      </div>

@@ -48,7 +48,7 @@ const S3ConfigForm: React.FC<S3ConfigFormProps> = ({
           <option value="custom">{d.s3ProviderCustom}</option>
         </select>
         {s3Config.provider === 'tigris' && (
-          <p className="text-[10px] text-indigo-600 font-medium px-1 leading-relaxed">{d.s3TigrisNote}</p>
+          <p className="text-[10px] text-indigo-ink font-medium px-1 leading-relaxed">{d.s3TigrisNote}</p>
         )}
       </div>
 

@@ -120,7 +120,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                           {m.name || <span className="italic font-medium text-slate-300">{t.newModel}</span>}
                         </div>
                         <div className="flex items-center gap-2 overflow-hidden">
-                          <span className={`text-[8px] md:text-[9px] font-black uppercase tracking-[0.15em] px-1.5 py-0.5 rounded-lg border shadow-inner ${isActive ? 'bg-white border-indigo-200 text-indigo-600' : 'bg-slate-50 border-slate-100 text-slate-400'}`}>
+                          <span className={`text-[8px] md:text-[9px] font-black uppercase tracking-[0.15em] px-1.5 py-0.5 rounded-lg border shadow-inner ${isActive ? 'bg-white border-indigo-200 text-indigo-ink' : 'bg-slate-50 border-slate-100 text-slate-400'}`}>
                             v{m.version}
                           </span>
                           <span className="text-[8px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap opacity-60">
@@ -136,7 +136,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                       e.stopPropagation(); 
                       onDelete(m.id); 
                     }}
-                    className={`absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-xl text-slate-300 hover:text-indigo-600 hover:bg-indigo-100 transition-all opacity-0 group-hover:opacity-100 z-[30] ${isActive ? 'opacity-100' : ''}`}
+                    className={`absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-xl text-slate-300 hover:text-indigo-ink hover:bg-indigo-100 transition-all opacity-0 group-hover:opacity-100 z-[30] ${isActive ? 'opacity-100' : ''}`}
                     title={t.delete}
                   >
                     <Trash2 size={18} />

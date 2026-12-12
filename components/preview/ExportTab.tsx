@@ -95,7 +95,7 @@ const ExportTab: React.FC<ExportTabProps> = ({ model, t, lang }) => {
         {/* 2. GEOPACKAGE TEMPLATE */}
         <div className="bg-white p-5 md:p-6 rounded-[24px] md:rounded-[32px] border border-slate-200 shadow-sm flex flex-col justify-between gap-5 transition-transform hover:scale-[1.02] min-h-[220px]">
           <div>
-            <Database className="text-indigo-600 mb-3 md:mb-4" size={32}/>
+            <Database className="text-indigo-ink mb-3 md:mb-4" size={32}/>
             <h3 className="text-sm md:text-base font-black text-slate-800 mb-1.5">{t.export.gpkgTitle}</h3>
             <p className="text-[10px] md:text-[11px] text-slate-500 font-medium leading-relaxed opacity-80">{t.export.gpkgDesc}</p>
           </div>

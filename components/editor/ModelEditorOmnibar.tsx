@@ -329,7 +329,7 @@ const ModelEditorOmnibar: React.FC<ModelEditorOmnibarProps> = ({
                               <div className={`h-8 w-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
                                 isSelected ? 'bg-white shadow-sm border border-indigo-100' : 'bg-slate-50 border border-slate-100'
                               }`}>
-                                <Icon className={`h-4 w-4 ${isSelected ? 'text-indigo-600' : 'text-slate-400'}`} />
+                                <Icon className={`h-4 w-4 ${isSelected ? 'text-indigo-ink' : 'text-slate-400'}`} />
                               </div>
                               <div className="min-w-0">
                                 <span className="font-semibold text-sm block">{item.label}</span>

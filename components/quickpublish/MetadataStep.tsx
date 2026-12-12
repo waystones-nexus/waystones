@@ -262,12 +262,12 @@ const MetadataStep: React.FC<MetadataStepProps> = ({ model, summary, onUpdateMod
           <div className="space-y-2">
             <div className="bg-white border-2 border-slate-200 rounded-xl p-2 min-h-[44px] focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all flex flex-wrap gap-1.5 items-center">
               {(model.supportedCRS || []).map((crs, i) => (
-                <span key={i} className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-700 border border-indigo-100 px-2 py-1 rounded-lg text-[10px] font-bold">
+                <span key={i} className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-600 border border-indigo-100 px-2 py-1 rounded-lg text-[10px] font-bold">
                   <Globe size={10} className="text-indigo-400" />
                   {crs}
                   <button 
                     onClick={() => onUpdateModel({ ...model, supportedCRS: model.supportedCRS?.filter((_, idx) => idx !== i) })}
-                    className="text-indigo-300 hover:text-indigo-600 transition-colors ml-0.5"
+                    className="text-indigo-300 hover:text-indigo-ink transition-colors ml-0.5"
                   >
                     <X size={12} />
                   </button>
@@ -412,7 +412,7 @@ const MetadataStep: React.FC<MetadataStepProps> = ({ model, summary, onUpdateMod
         </div>
         <div className="flex flex-wrap gap-2 min-h-[40px]">
           {meta.keywords.map((kw, i) => (
-            <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-xl text-xs font-bold">
+            <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-bold">
               {kw}
               <button onClick={() => updateMeta({ keywords: meta.keywords.filter((_, j) => j !== i) })} className="hover:text-red-500 transition-colors"><X size={12} /></button>
             </span>
@@ -441,7 +441,7 @@ const MetadataStep: React.FC<MetadataStepProps> = ({ model, summary, onUpdateMod
           className="w-full flex items-center justify-between text-left group"
         >
           <div className="flex items-center gap-3">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isBboxExpanded ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200'}`}>
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isBboxExpanded ? 'bg-indigo-100 text-indigo-ink' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200'}`}>
               <Square size={16} />
             </div>
             <div>
@@ -493,7 +493,7 @@ const MetadataStep: React.FC<MetadataStepProps> = ({ model, summary, onUpdateMod
                   className="w-full flex items-center justify-between p-4 text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${isExpanded ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-50 text-slate-400'}`}>
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${isExpanded ? 'bg-indigo-100 text-indigo-ink' : 'bg-slate-50 text-slate-400'}`}>
                       {layer.name[0].toUpperCase()}
                     </div>
                     <div>

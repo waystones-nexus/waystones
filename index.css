@@ -43,7 +43,7 @@
 }
 
 /* Character Pulse Colors */
-.pulse-peasant { --pulse-color: 79, 70, 229; }   /* Indigo 600 */
+.pulse-peasant { --pulse-color: 97, 76, 189; }   /* Indigo 500 (Persian indigo scale) */
 .pulse-peon { --pulse-color: 16, 185, 129; }      /* Emerald 500 */
 .pulse-acolyte { --pulse-color: 147, 51, 234; }   /* Purple 600 */
 .pulse-wisp { --pulse-color: 14, 165, 233; }      /* Sky 500 */

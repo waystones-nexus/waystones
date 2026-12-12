@@ -231,7 +231,7 @@ const StylePreview: React.FC<StylePreviewProps> = ({ layer, t, active, onSelect 
                   type="button"
                   onClick={() => onSelect?.(keys[i])}
                   aria-pressed={current}
-                  className={`w-full flex items-center gap-2 px-1.5 py-0.5 rounded-md text-left text-[10px] font-bold transition-colors ${current ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 px-1.5 py-0.5 rounded-md text-left text-[10px] font-bold transition-colors ${current ? 'bg-indigo-50 text-indigo-ink' : 'text-slate-500 hover:bg-slate-100'}`}
                 >
                   <LegendSwatch entry={e} geometry={legend!.geometry} />
                   <span className="truncate" title={e.label}>{e.label}</span>

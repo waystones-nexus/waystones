@@ -12,6 +12,7 @@ Changes to the managed service are in the [Waystones Cloud changelog](https://gi
 
 **Designer**
 
+- Waystones has a new colour, Persian indigo, in the designer and the logo. The OGC API pages of the deployment kits use it too.
 - **Try the sample** loads EV charging stations, ferry routes and national parks in Norway from OpenStreetMap, the data of the Waystones Cloud demo, instead of Natural Earth countries and cities. World-wide country polygons were slow to tile. The sample opens styled like the demo: chargers by brand, car and passenger ferries, hatched parks with names.
 - ODbL 1.0, OpenStreetMap's licence, can be picked as a model's licence.
 

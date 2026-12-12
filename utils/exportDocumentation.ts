@@ -74,7 +74,7 @@ export const exportDocumentationHTML = (model: DataModel, filename: string, lang
     <style>
         body { font-family: sans-serif; line-height: 1.6; color: #334155; max-width: 1000px; margin: 0 auto; padding: 40px 20px; background: #f8fafc; }
         .layer-box { background: white; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; margin-bottom: 40px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        h1 { border-bottom: 4px solid #6366f1; padding-bottom: 10px; }
+        h1 { border-bottom: 4px solid #32127a; padding-bottom: 10px; }
         table { width: 100%; border-collapse: collapse; margin: 20px 0; }
         th { background: #f8fafc; text-align: left; padding: 12px; border-bottom: 2px solid #e2e8f0; }
         td { padding: 12px; border-bottom: 1px solid #f1f5f9; }

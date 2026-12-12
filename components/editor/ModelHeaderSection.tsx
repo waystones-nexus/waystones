@@ -41,7 +41,7 @@ const ModelHeaderSection: React.FC<ModelHeaderSectionProps> = ({
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center">
-            <Database size={16} className="text-indigo-600" />
+            <Database size={16} className="text-indigo-ink" />
           </div>
           <div className="text-left">
             <h3 className="text-sm md:text-base font-bold text-slate-900">
@@ -125,7 +125,7 @@ const ModelHeaderSection: React.FC<ModelHeaderSectionProps> = ({
                     ),
                   })
                 }
-                className="w-full bg-slate-50 border border-slate-200 rounded-[18px] md:rounded-[20px] px-4 py-3 text-xs md:text-sm font-mono text-indigo-700 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all"
+                className="w-full bg-slate-50 border border-slate-200 rounded-[18px] md:rounded-[20px] px-4 py-3 text-xs md:text-sm font-mono text-indigo-600 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all"
               />
             </DiffField>
             <DiffField
@@ -210,12 +210,12 @@ const ModelHeaderSection: React.FC<ModelHeaderSectionProps> = ({
             <div className="space-y-2">
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all flex flex-wrap gap-1.5 items-center">
                 {(model.supportedCRS || []).map((crs, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-700 border border-indigo-100 px-1.5 py-0.5 rounded-lg text-[9px] font-bold">
+                  <span key={i} className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded-lg text-[9px] font-bold">
                     <Globe size={10} className="text-indigo-400" />
                     {crs}
                     <button 
                       onClick={() => onUpdate({ ...model, supportedCRS: model.supportedCRS?.filter((_, idx) => idx !== i) })}
-                      className="text-indigo-300 hover:text-indigo-600 transition-colors ml-0.5"
+                      className="text-indigo-300 hover:text-indigo-ink transition-colors ml-0.5"
                     >
                       <X size={10} />
                     </button>

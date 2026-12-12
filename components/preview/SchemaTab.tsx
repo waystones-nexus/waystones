@@ -49,7 +49,7 @@ const SchemaTab: React.FC<SchemaTabProps> = ({ model, t }) => {
           </div>
           <button
             onClick={handleCopy}
-            className="text-indigo-600 text-[10px] md:text-[11px] font-black flex items-center justify-center gap-2 bg-indigo-50 px-4 py-3 rounded-xl border border-indigo-100 hover:bg-indigo-100 transition-all shadow-sm"
+            className="text-indigo-ink text-[10px] md:text-[11px] font-black flex items-center justify-center gap-2 bg-indigo-50 px-4 py-3 rounded-xl border border-indigo-100 hover:bg-indigo-100 transition-all shadow-sm"
           >
             {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? t.copied : t.copySchema}
           </button>

@@ -53,7 +53,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
     toggleActive: isDark ? 'bg-indigo-600 text-white shadow-xl' : 'bg-indigo-600 text-white shadow-lg',
     toggleInactive: isDark ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600',
     label: isDark ? 'text-slate-500' : 'text-slate-400',
-    badge: isDark ? 'text-indigo-500 bg-indigo-500/10' : 'text-indigo-600 bg-indigo-50',
+    badge: isDark ? 'text-indigo-500 bg-indigo-500/10' : 'text-indigo-ink bg-indigo-50',
     slider: isDark ? 'bg-slate-800' : 'bg-slate-200',
     select: isDark
       ? 'bg-slate-800 border-slate-700 hover:border-slate-500'
@@ -631,7 +631,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                     id="halo-enabled"
                     checked={style.labelSettings.haloEnabled}
                     onChange={e => onUpdate({ labelSettings: { ...style.labelSettings!, haloEnabled: e.target.checked } })}
-                    className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="w-4 h-4 rounded border-slate-300 text-indigo-ink focus:ring-indigo-500"
                   />
                   <label htmlFor="halo-enabled" className={`text-[10px] font-black uppercase tracking-widest ${cls.label} cursor-pointer`}>
                     {st.haloEnabled || 'Text Buffer (Halo)'}
@@ -643,7 +643,7 @@ const LayerStyleEditor: React.FC<LayerStyleEditorProps> = ({
                     <div className="space-y-3">
                       <div className="flex justify-between items-end">
                         <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">{st.haloSize || 'Buffer Size'}</label>
-                        <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md">{style.labelSettings.haloSize || 1}pt</span>
+                        <span className="text-[10px] font-bold text-indigo-ink bg-indigo-50 px-1.5 py-0.5 rounded-md">{style.labelSettings.haloSize || 1}pt</span>
                       </div>
                       <input
                         type="range" min="0.5" max="10" step="0.1"

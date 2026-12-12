@@ -169,12 +169,12 @@ const QuickPublish: React.FC<QuickPublishProps> = ({
     <div className="flex-1 overflow-y-auto p-4 md:p-10 lg:p-14 min-w-0 custom-scrollbar scroll-smooth">
       {/* Header Actions grouped on the left to clear the QuestLog on the right */}
       <div className="flex items-center gap-6 mb-8">
-        <button onClick={onBack} className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-600 transition-colors group">
+        <button onClick={onBack} className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-ink transition-colors group">
           <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-sm group-hover:border-indigo-200 group-hover:bg-indigo-50 transition-all"><ChevronLeft size={16} /></div>
           {q.backToStart}
         </button>
         <div className="h-6 w-px bg-slate-200 mx-2" />
-        <button onClick={onOpenEditor} className="text-[10px] font-black uppercase tracking-[0.15em] text-indigo-500 hover:text-indigo-700 transition-colors">
+        <button onClick={onOpenEditor} className="text-[10px] font-black uppercase tracking-[0.15em] text-indigo-500 hover:text-indigo-600 transition-colors">
           {q.editModel} →
         </button>
       </div>
@@ -192,7 +192,7 @@ const QuickPublish: React.FC<QuickPublishProps> = ({
                 onClick={() => i <= step && setStep(i)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
                   isActive ? 'bg-indigo-600 text-white shadow-lg' :
-                  isDone ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100' :
+                  isDone ? 'bg-indigo-50 text-indigo-ink hover:bg-indigo-100' :
                   'bg-slate-100 text-slate-400'
                 }`}
               >
@@ -255,7 +255,7 @@ const QuickPublish: React.FC<QuickPublishProps> = ({
                   >
                     <div className="flex items-center gap-3 flex-1">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 transition-colors ${
-                        isSelected ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-400'
+                        isSelected ? 'bg-indigo-100 text-indigo-ink' : 'bg-slate-100 text-slate-400'
                       }`}>
                         {GEOM_ICONS[summaryLayer.geometryType] || '◇'}
                       </div>
@@ -297,7 +297,7 @@ const QuickPublish: React.FC<QuickPublishProps> = ({
                 <button
                   onClick={() => setS3Config(null)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black transition-all ${
-                    !s3Config ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                    !s3Config ? 'bg-white text-indigo-ink shadow-sm' : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
                   <HardDrive size={14} />
@@ -355,7 +355,7 @@ const QuickPublish: React.FC<QuickPublishProps> = ({
               <div>
                 <h2 className="text-2xl font-black tracking-tight text-slate-900">{q.stepStyleTitle || st.title}</h2>
                 <p className="text-sm text-slate-400 font-medium">{q.stepStyleDesc}</p>
-                <div className="flex items-center gap-2 text-xs text-indigo-600 font-medium">
+                <div className="flex items-center gap-2 text-xs text-indigo-ink font-medium">
                   <GripVertical size={14} />
                   <span>{q.dragToReorderLayers || 'Drag layers to reorder rendering order'}</span>
                 </div>
@@ -407,7 +407,7 @@ const QuickPublish: React.FC<QuickPublishProps> = ({
                   >
                     <div id="qp-style-layer-handle" className="flex items-center gap-2">
                        <GripVertical size={16} className="text-slate-400 cursor-move" />
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold transition-colors ${isCollapsed ? 'bg-slate-100 text-slate-500' : 'bg-indigo-100 text-indigo-600'}`}>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold transition-colors ${isCollapsed ? 'bg-slate-100 text-slate-500' : 'bg-indigo-100 text-indigo-ink'}`}>
                         {GEOM_ICONS[layer.geometryType] || '◇'}
                       </div>
                     </div>

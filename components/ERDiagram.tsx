@@ -229,7 +229,7 @@ const ERDiagram: React.FC<ERDiagramProps> = ({ model, t }) => {
         </div>
         <button 
           onClick={downloadSVG} 
-          className="bg-white/90 backdrop-blur border border-slate-200 p-2.5 rounded-2xl text-slate-500 hover:text-indigo-600 hover:border-indigo-200 transition-all shadow-md flex items-center gap-2 group"
+          className="bg-white/90 backdrop-blur border border-slate-200 p-2.5 rounded-2xl text-slate-500 hover:text-indigo-ink hover:border-indigo-200 transition-all shadow-md flex items-center gap-2 group"
         >
           <Download size={18} className="group-hover:scale-110 transition-transform" />
           <span className="text-[10px] font-black uppercase tracking-widest hidden sm:inline">{t.export.svg}</span>
@@ -254,7 +254,7 @@ const ERDiagram: React.FC<ERDiagramProps> = ({ model, t }) => {
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#cbd5e1" />
             </marker>
             <marker id="relationArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#6366f1" />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#4c33a2" />
             </marker>
             <marker id="inheritanceArrow" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
               <path d="M 0 0 L 12 6 L 0 12 Z" fill="white" stroke="#7c3aed" strokeWidth="1.5"/>
@@ -270,9 +270,9 @@ const ERDiagram: React.FC<ERDiagramProps> = ({ model, t }) => {
           <g>
             {relationPaths.map((rel: any) => (
               <g key={rel.id}>
-                <path d={rel.path} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeOpacity="0.6" markerEnd="url(#relationArrow)" className="transition-all hover:stroke-opacity-100" />
+                <path d={rel.path} fill="none" stroke="#4c33a2" strokeWidth="2.5" strokeOpacity="0.6" markerEnd="url(#relationArrow)" className="transition-all hover:stroke-opacity-100" />
                 {rel.multiplicity && (
-                  <text x={rel.sX + 8} y={rel.sY - 5} fontSize="9" fontWeight="700" fill="#6366f1" opacity="0.85">
+                  <text x={rel.sX + 8} y={rel.sY - 5} fontSize="9" fontWeight="700" fill="#4c33a2" opacity="0.85">
                     {rel.multiplicity}
                   </text>
                 )}

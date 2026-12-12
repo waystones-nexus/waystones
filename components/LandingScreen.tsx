@@ -176,7 +176,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
             {/* Path 2: Connect & Deploy */}
             <div className="group relative bg-white rounded-[40px] border border-slate-200 hover:border-indigo-400 p-8 md:p-10 flex flex-col gap-6 transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-100/50">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform duration-500">
+                <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-ink group-hover:scale-110 transition-transform duration-500">
                   <CloudUpload size={28} />
                 </div>
                 <div>
@@ -213,7 +213,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
             {/* Path 3: Work with model (Right column bottom) */}
             <div className="group relative bg-white rounded-[40px] border border-slate-200 hover:border-indigo-400 p-8 md:p-10 flex flex-col gap-6 transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-100/50">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform duration-500">
+                <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-ink group-hover:scale-110 transition-transform duration-500">
                   <PenTool size={28} />
                 </div>
                 <div>
@@ -304,7 +304,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
           rel="noopener noreferrer"
           className="group flex flex-col md:flex-row md:items-center gap-5 md:gap-8 rounded-[32px] border-2 border-indigo-100 bg-indigo-50/60 hover:border-indigo-300 hover:bg-indigo-50 px-6 py-6 md:px-10 transition-all duration-300"
         >
-          <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-indigo-600 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-indigo-ink shrink-0">
             <Cloud size={24} />
           </div>
           <div className="flex-1 space-y-1">

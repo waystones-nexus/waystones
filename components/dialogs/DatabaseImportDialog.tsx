@@ -150,7 +150,7 @@ const DatabaseImportDialog: React.FC<DatabaseImportDialogProps> = ({ t, onClose,
             {/* Shared form — same fields for both PostGIS and Supabase */}
             <div className="space-y-4">
               {sourceType === 'supabase' && (
-                <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-xs text-indigo-700">
+                <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-xs text-indigo-600">
                   Find your connection string in the Supabase Dashboard under{' '}
                   <strong>Project Settings → Database → Connection string</strong> (URI format).
                 </div>
@@ -205,7 +205,7 @@ const DatabaseImportDialog: React.FC<DatabaseImportDialogProps> = ({ t, onClose,
             <div className="flex gap-2">
               <button
                 onClick={handleSelectAll}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                className="text-xs font-semibold text-indigo-ink hover:text-indigo-600"
               >
                 {labels.selectAll || 'Select all'}
               </button>
