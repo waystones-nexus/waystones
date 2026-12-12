@@ -57,28 +57,23 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center p-6 md:p-12 pt-32 md:pt-48 bg-slate-50 overflow-y-auto">
+    <div className="flex-1 flex flex-col items-center p-6 md:p-12 pt-20 md:pt-28 bg-slate-50 overflow-y-auto">
       <div className="w-full max-w-5xl space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
         {/* Hero */}
         <div className="text-center space-y-8 max-w-3xl mx-auto">
           <div className="space-y-4">
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight text-slate-800 leading-[1.1] whitespace-pre-line">
-              {l.heroTagline}
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight text-slate-800 leading-[1.1]">
+              {/* The tagline's line break applies from md up; on phones the text wraps by itself */}
+              {(l.heroTagline || '').split('\n').map((line, i) => (
+                <React.Fragment key={i}>
+                  {i > 0 && <>{' '}<br className="hidden md:block" /></>}
+                  {line}
+                </React.Fragment>
+              ))}
             </h1>
             <p className="text-lg md:text-xl text-slate-500 font-medium max-w-2xl mx-auto leading-relaxed whitespace-pre-line">
               {l.heroSubtitle}
-            </p>
-            <p className="text-sm text-slate-500">
-              {l.cloudHint}{' '}
-              <a
-                href="https://waystones.cloud/?utm_source=waystones-app&utm_medium=landing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-bold text-indigo-600 hover:text-indigo-500"
-              >
-                {l.cloudHintLink} <ArrowRight size={14} />
-              </a>
             </p>
           </div>
 
@@ -255,7 +250,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
                   <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover/btn:bg-indigo-100 group-hover/btn:text-indigo-500 transition-colors">
                     <Database size={20} />
                   </div>
-                  <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider text-center">File</span>
+                  <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider text-center">{l.modelFileShort}</span>
                 </button>
 
                 <button
@@ -265,7 +260,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
                   <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover/btn:bg-indigo-100 group-hover/btn:text-indigo-500 transition-colors">
                     <Globe size={20} />
                   </div>
-                  <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider text-center">URL</span>
+                  <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider text-center">{l.modelUrlShort}</span>
                 </button>
               </div>
             </div>
@@ -302,13 +297,33 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
           </div>
         )}
 
+        {/* The easy path: Waystones Cloud, for people who only want their data online */}
+        <a
+          href="https://waystones.cloud/?utm_source=waystones-app&utm_medium=landing"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex flex-col md:flex-row md:items-center gap-5 md:gap-8 rounded-[32px] border-2 border-indigo-100 bg-indigo-50/60 hover:border-indigo-300 hover:bg-indigo-50 px-6 py-6 md:px-10 transition-all duration-300"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-indigo-600 shrink-0">
+            <Cloud size={24} />
+          </div>
+          <div className="flex-1 space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">{l.cloudCardLabel}</span>
+            <h2 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">{l.cloudCardTitle}</h2>
+            <p className="text-sm text-slate-500 font-medium leading-relaxed">{l.cloudCardDesc}</p>
+          </div>
+          <span className="inline-flex items-center justify-center gap-2 self-start md:self-center shrink-0 rounded-2xl bg-indigo-600 group-hover:bg-indigo-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200/50 transition-colors">
+            {l.cloudCardButton} <ArrowRight size={16} />
+          </span>
+        </a>
+
         {/* Technical Capabilities / What can I do? */}
         <div className="max-w-3xl mx-auto w-full pt-12 pb-20">
           <div className="bg-slate-100/50 rounded-[40px] p-8 md:p-12 border border-slate-200/50">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
               <div className="space-y-4">
                 <h3 className="text-xl font-black text-slate-900 tracking-tight">{l.whatCanIDoTitle}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed font-medium">Waystones is a modern spatial data engine that bridges the gap between raw data and live web services.</p>
+                <p className="text-sm text-slate-500 leading-relaxed font-medium">{l.whatCanIDoIntro}</p>
               </div>
               <ul className="grid grid-cols-1 gap-4">
                 {[l.whatCanIDo1, l.whatCanIDo2, l.whatCanIDo3, l.whatCanIDo4, l.whatCanIDo5].filter(Boolean).map((item, i) => (
