@@ -21,7 +21,7 @@ const INVERT_BRAND_COLORS = true;
 export function deriveBrandColor(_model: DataModel): string {
   // Always use Waystones's primary indigo brand color for the API interface
   // rather than inheriting random feature layer styling.
-  return '#32127a'; // Waystones Persian indigo
+  return '#3b178c'; // Waystones Persian indigo
 }
 
 function darken(hex: string, amount = 30): string {

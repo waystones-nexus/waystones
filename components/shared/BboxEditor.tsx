@@ -216,7 +216,7 @@ const Handle = ({ position, type, activeHandle, setActiveHandle }: { position: L
       pathOptions={{
         fillColor: 'white',
         fillOpacity: 1,
-        color: activeHandle === type ? '#32127A' : '#4C33A2',
+        color: activeHandle === type ? '#3b178c' : '#4C33A2',
         weight: activeHandle === type ? 3 : 2,
         className: 'transition-all duration-150 shadow-sm'
       }}
