@@ -245,7 +245,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
       {/* Footer */}
       <div className="px-8 py-5 bg-slate-50/50 border-t border-slate-100/50 flex items-center justify-between">
          <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${completedCount === totalCount ? 'bg-emerald-500' : 'bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(50,18,122,0.4)]'}`} />
+            <div className={`w-2 h-2 rounded-full ${completedCount === totalCount ? 'bg-emerald-500' : 'bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(59,23,140,0.4)]'}`} />
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.1em]">
               {completedCount === totalCount ? 'Alignment Complete' : 'Harmonizing Nodes...'}
             </p>

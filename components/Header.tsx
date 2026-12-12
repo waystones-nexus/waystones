@@ -89,18 +89,18 @@ const Header: React.FC<{
               <radialGradient id="cosmicCore" cx="46%" cy="44%" r="58%">
                 <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
                 <stop offset="8%" stopColor="#d1cefe" stopOpacity="0.95" />
-                <stop offset="22%" stopColor="#32127a" stopOpacity="0.75" />
-                <stop offset="42%" stopColor="#32127a" stopOpacity="0.5" />
+                <stop offset="22%" stopColor="#3b178c" stopOpacity="0.75" />
+                <stop offset="42%" stopColor="#3b178c" stopOpacity="0.5" />
                 <stop offset="65%" stopColor="#f0efff" stopOpacity="0.7" />
                 <stop offset="100%" stopColor="#f5f5ff" stopOpacity="1" />
               </radialGradient>
               <radialGradient id="nebula1" cx="60%" cy="38%" r="50%">
-                <stop offset="0%" stopColor="#32127a" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="#32127a" stopOpacity="0" />
+                <stop offset="0%" stopColor="#3b178c" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#3b178c" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="nebula2" cx="35%" cy="65%" r="45%">
-                <stop offset="0%" stopColor="#32127a" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#32127a" stopOpacity="0" />
+                <stop offset="0%" stopColor="#3b178c" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#3b178c" stopOpacity="0" />
               </radialGradient>
               <filter id="bigBloom" x="-100%" y="-100%" width="300%" height="300%" colorInterpolationFilters="sRGB">
                 <feGaussianBlur stdDeviation="8" result="b1" />
@@ -130,28 +130,28 @@ const Header: React.FC<{
             <polygon points="100,11 174,53 174,139 100,181 26,139 26,53" fill="#e0dffe" />
             <polygon points="100,14 171,55 171,137 100,178 29,137 29,55" fill="url(#stoneFace)" />
             <g clipPath="url(#hexClip)" fill="none" strokeLinecap="round">
-              <path d="M 46,68 Q 40,82 45,98" stroke="#32127a" strokeWidth="1.1" opacity="0.35" />
-              <path d="M 154,68 Q 160,82 155,98" stroke="#32127a" strokeWidth="1.1" opacity="0.35" />
+              <path d="M 46,68 Q 40,82 45,98" stroke="#3b178c" strokeWidth="1.1" opacity="0.35" />
+              <path d="M 154,68 Q 160,82 155,98" stroke="#3b178c" strokeWidth="1.1" opacity="0.35" />
             </g>
-            <polygon points="100,14 171,55 171,137 100,178 29,137 29,55" fill="none" stroke="#32127a" strokeWidth="1.5" opacity="0.45" filter="url(#glow)" />
+            <polygon points="100,14 171,55 171,137 100,178 29,137 29,55" fill="none" stroke="#3b178c" strokeWidth="1.5" opacity="0.45" filter="url(#glow)" />
             <polygon points="84,18 90,6 97,0 103,0 110,6 116,18 108,26 100,24 92,26" fill="#e0dffe" stroke="#d1cefe" strokeWidth="0.5" />
             <polygon points="86,18 91,8 97,2 103,2 109,8 114,18 107,25 100,23 93,25" fill="#f0efff" />
-            <path d="M 84,18 L 92,26 L 100,24 L 108,26 L 116,18" fill="none" stroke="#32127a" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
+            <path d="M 84,18 L 92,26 L 100,24 L 108,26 L 116,18" fill="none" stroke="#3b178c" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
             <polygon points="165,42 172,33 180,30 187,36 192,46 188,58 178,64 170,60 166,50" fill="#e0dffe" stroke="#d1cefe" strokeWidth="0.5" />
-            <path d="M 165,42 L 166,50 L 170,60 L 178,64" fill="none" stroke="#32127a" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
+            <path d="M 165,42 L 166,50 L 170,60 L 178,64" fill="none" stroke="#3b178c" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
             <polygon points="165,150 170,132 178,128 188,134 192,146 188,158 180,164 172,160 166,152" fill="#e0dffe" stroke="#d1cefe" strokeWidth="0.5" />
-            <path d="M 165,150 L 166,152 L 170,132 L 178,128" fill="none" stroke="#32127a" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
+            <path d="M 165,150 L 166,152 L 170,132 L 178,128" fill="none" stroke="#3b178c" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
             <polygon points="84,174 92,166 100,168 108,166 116,174 110,186 103,192 97,192 90,186" fill="#e0dffe" stroke="#d1cefe" strokeWidth="0.5" />
-            <path d="M 84,174 L 92,166 L 100,168 L 108,166 L 116,174" fill="none" stroke="#32127a" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
+            <path d="M 84,174 L 92,166 L 100,168 L 108,166 L 116,174" fill="none" stroke="#3b178c" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
             <polygon points="22,128 30,128 34,132 35,150 30,160 20,164 12,158 8,146 12,136" fill="#e0dffe" stroke="#d1cefe" strokeWidth="0.5" />
-            <path d="M 22,128 L 30,128 L 34,132 L 35,150" fill="none" stroke="#32127a" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
+            <path d="M 22,128 L 30,128 L 34,132 L 35,150" fill="none" stroke="#3b178c" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
             <polygon points="22,64 12,58 8,46 13,36 21,30 30,32 35,42 34,54 28,62" fill="#e0dffe" stroke="#d1cefe" strokeWidth="0.5" />
-            <path d="M 22,64 L 34,54 L 35,42 L 30,32" fill="none" stroke="#32127a" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
+            <path d="M 22,64 L 34,54 L 35,42 L 30,32" fill="none" stroke="#3b178c" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" filter="url(#rockGlow)" />
             <ellipse cx="100" cy="96" rx="50" ry="60" fill="#f6f6ff" />
             <ellipse cx="100" cy="96" rx="49" ry="59" fill="url(#cosmicCore)" />
-            <ellipse cx="100" cy="96" rx="49" ry="59" fill="none" stroke="#32127a" strokeWidth="2.5" opacity="0.8" filter="url(#glow)" />
+            <ellipse cx="100" cy="96" rx="49" ry="59" fill="none" stroke="#3b178c" strokeWidth="2.5" opacity="0.8" filter="url(#glow)" />
             <path d="M 100,96 C 106,88 116,87 121,95 C 127,104 122,118 110,122 C 97,127 82,120 77,106 C 71,91 78,73 94,69 C 113,65 130,78 132,99 C 135,123 119,140 100,141 C 77,143 59,124 58,101"
-              fill="none" stroke="#32127a" strokeWidth="2.2" strokeLinecap="round" filter="url(#glow)" />
+              fill="none" stroke="#3b178c" strokeWidth="2.2" strokeLinecap="round" filter="url(#glow)" />
           </svg>
         </div>
         <div className="flex flex-col text-left">

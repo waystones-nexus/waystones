@@ -3,7 +3,7 @@ export { uid, createEmptyCodeValue, createEmptyProperty, createEmptyField, creat
 
 export const COLORS = {
   primary: "#614CBD", // Persian indigo 500
-  primaryDark: "#32127A", // Persian indigo 600
+  primaryDark: "#3b178c", // Persian indigo 600
   primaryLight: "#F2F2FF", // Persian indigo 50
   blue: "#1A4B8C",
   blueLight: "#E6F0FA",
