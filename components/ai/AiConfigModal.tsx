@@ -135,7 +135,7 @@ const AiConfigModal: React.FC<AiConfigModalProps> = ({
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-indigo-50 rounded-xl">
-              <Sparkles size={20} className="text-indigo-600" />
+              <Sparkles size={20} className="text-indigo-ink" />
             </div>
             <div>
               <h3 className="text-lg font-bold text-slate-900">{t.ai?.aiConfiguration || 'AI Configuration'}</h3>
@@ -167,7 +167,7 @@ const AiConfigModal: React.FC<AiConfigModalProps> = ({
                   key={p}
                   onClick={() => handleProviderChange(p)}
                   className={`p-3 rounded-xl border-2 transition-all ${provider === p
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                    ? 'border-indigo-500 bg-indigo-50 text-indigo-600'
                     : 'border-slate-200 hover:border-slate-300 text-slate-600'
                     }`}
                 >
@@ -194,7 +194,7 @@ const AiConfigModal: React.FC<AiConfigModalProps> = ({
               href={currentProviderHelp.helpUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-700 transition-colors"
+              className="flex items-center gap-1 text-xs text-indigo-ink hover:text-indigo-600 transition-colors"
             >
               <HelpCircle size={12} />
               {t.ai?.getKey || 'Get Key'}
@@ -203,7 +203,7 @@ const AiConfigModal: React.FC<AiConfigModalProps> = ({
           </div>
 
           {!hasKey && hasDefaultKey && (
-            <div className={`flex items-center gap-2 px-4 py-3 mb-3 rounded-xl border ${trialUsesLeft > 0 ? 'bg-indigo-50 border-indigo-100 text-indigo-700' : 'bg-rose-50 border-rose-100 text-rose-700'}`}>
+            <div className={`flex items-center gap-2 px-4 py-3 mb-3 rounded-xl border ${trialUsesLeft > 0 ? 'bg-indigo-50 border-indigo-100 text-indigo-600' : 'bg-rose-50 border-rose-100 text-rose-700'}`}>
               {trialUsesLeft > 0 ? (
                 <>
                   <Sparkles size={16} />

@@ -93,7 +93,7 @@ const PreviewPanel: React.FC<PreviewPanelProps> = ({ model, t, lang, activeLayer
         {canScrollLeft && (
           <button
             onClick={() => scrollTabs('left')}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-full shadow-lg text-slate-600 hover:text-indigo-600 transition-all hover:scale-110 active:scale-95"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-full shadow-lg text-slate-600 hover:text-indigo-ink transition-all hover:scale-110 active:scale-95"
           >
             <ChevronLeft size={16} />
           </button>
@@ -101,7 +101,7 @@ const PreviewPanel: React.FC<PreviewPanelProps> = ({ model, t, lang, activeLayer
         {canScrollRight && (
           <button
             onClick={() => scrollTabs('right')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-full shadow-lg text-slate-600 hover:text-indigo-600 transition-all hover:scale-110 active:scale-95"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-full shadow-lg text-slate-600 hover:text-indigo-ink transition-all hover:scale-110 active:scale-95"
           >
             <ChevronRight size={16} />
           </button>

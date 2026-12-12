@@ -156,7 +156,7 @@ export const QuestLog: React.FC = () => {
               cy="22"
               r="19"
               fill="transparent"
-              stroke={progressPercent === 100 ? '#10b981' : '#4f46e5'}
+              stroke={progressPercent === 100 ? '#10b981' : '#4c33a2'}
               strokeWidth="2.5"
               strokeDasharray={119}
               initial={{ strokeDashoffset: 119 }}

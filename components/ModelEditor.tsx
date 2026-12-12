@@ -424,7 +424,7 @@ const ModelEditor: React.FC<ModelEditorProps> = ({
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setIsMobileImportMenuOpen(false)} />
                     <div className="absolute right-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden w-48 animate-in fade-in slide-in-from-top-1 duration-150">
-                      <button onClick={() => { onNewModel(); setIsMobileImportMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[11px] font-bold text-indigo-600 hover:bg-slate-50 text-left"><Plus size={14} /> {t.newModel || 'New blank'}</button>
+                      <button onClick={() => { onNewModel(); setIsMobileImportMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[11px] font-bold text-indigo-ink hover:bg-slate-50 text-left"><Plus size={14} /> {t.newModel || 'New blank'}</button>
                       <button onClick={() => { onGithubImport(); setIsMobileImportMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 text-left"><Github size={14} /> {t.github?.importTitle || 'GitHub'}</button>
                       <button onClick={() => { onImportGis(); setIsMobileImportMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 text-left"><Layers size={14} /> {t.importGis || 'Import GIS'}</button>
                       <button onClick={() => { onImportDatabase(); setIsMobileImportMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 text-left"><Database size={14} /> {t.importDatabase?.title || 'Database'}</button>
@@ -439,7 +439,7 @@ const ModelEditor: React.FC<ModelEditorProps> = ({
             <div className="flex items-center gap-3 px-4 py-2 bg-slate-50/50">
               <button
                 onClick={() => setIsNavOpen(true)}
-                className="p-1.5 -ml-1.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-white active:scale-95 transition-all shadow-sm border border-transparent hover:border-slate-200"
+                className="p-1.5 -ml-1.5 rounded-xl text-slate-500 hover:text-indigo-ink hover:bg-white active:scale-95 transition-all shadow-sm border border-transparent hover:border-slate-200"
                 aria-label="Open navigation"
               >
                 <Menu size={16} />
@@ -462,7 +462,7 @@ const ModelEditor: React.FC<ModelEditorProps> = ({
                       <div key={m.id} className="relative flex items-center group">
                         <button 
                            onClick={() => { onSelectModelById(m.id); setIsMobileModelSwitcherOpen(false); }}
-                           className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition-all ${m.id === model.id ? 'bg-indigo-50 text-indigo-700 font-black' : 'text-slate-600 font-bold hover:bg-white'}`}
+                           className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition-all ${m.id === model.id ? 'bg-indigo-50 text-indigo-600 font-black' : 'text-slate-600 font-bold hover:bg-white'}`}
                         >
                            <span className="flex-1 text-[11px] truncate">{m.name || 'Untitled'}</span>
                            <span className="text-[9px] text-slate-400 shrink-0">{m.layers.length} {t.layers?.toLowerCase() || 'layers'}</span>
@@ -480,7 +480,7 @@ const ModelEditor: React.FC<ModelEditorProps> = ({
           <div className="shrink-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b border-slate-200 bg-white shadow-sm sm:shadow-none relative z-20">
             <button
               onClick={() => setIsOmnibarOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border bg-white border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-300"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border bg-white border-slate-200 text-slate-400 hover:text-indigo-ink hover:border-indigo-300"
               title="Navigate (⌘K)"
             >
               <Search size={13} />
@@ -493,7 +493,7 @@ const ModelEditor: React.FC<ModelEditorProps> = ({
             <button
               id="editor-publish-button"
               onClick={onOpenGithubPublish}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border bg-white border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-300"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border bg-white border-slate-200 text-slate-400 hover:text-indigo-ink hover:border-indigo-300"
             >
               <Send size={13} />
               {t.github?.push || 'Publish'}
@@ -683,7 +683,7 @@ const ModelEditor: React.FC<ModelEditorProps> = ({
                   </button>
                   <button
                     onClick={() => setActiveNavSection('model')}
-                    className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-widest hover:border-indigo-300 hover:text-indigo-600 shadow-sm transition-all active:scale-95"
+                    className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-widest hover:border-indigo-300 hover:text-indigo-ink shadow-sm transition-all active:scale-95"
                   >
                     <Settings2 size={14} />
                     {t.modelSettings || 'Model Settings'}

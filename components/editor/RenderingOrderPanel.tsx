@@ -48,7 +48,7 @@ const RenderingOrderPanel: React.FC<RenderingOrderPanelProps> = ({
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center">
-            <Layers size={16} className="text-indigo-600" />
+            <Layers size={16} className="text-indigo-ink" />
           </div>
           <div>
             <h4 className="text-xs font-black text-slate-700">

@@ -32,6 +32,16 @@
               sans: ['DM Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
               mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
             },
+            // Brand colour: Persian indigo (#32127a = indigo-600), replacing Tailwind's indigo.
+            // Same scale in waystones-cloud app/globals.css. Fills use 600; text, icons
+            // and focus rings use `indigo-ink`, which stays visibly purple next to body text.
+            colors: {
+              indigo: {
+                50: '#f2f2ff', 100: '#e6e5ff', 200: '#d1cefe', 300: '#b3aef5', 400: '#8d83e3',
+                500: '#614cbd', 600: '#32127a', 700: '#270e63', 800: '#1e0d4e', 900: '#170c3b',
+                950: '#0d0725', ink: '#4c33a2',
+              },
+            },
           },
         },
       }
@@ -87,9 +97,9 @@
           <li>Free and open source under the AGPL-3.0 licence</li>
         </ul>
         <p class="text-slate-600">
-          <a class="font-bold text-indigo-600" href="https://waystones.cloud/docs/designer/overview">Documentation</a> ·
-          <a class="font-bold text-indigo-600" href="https://github.com/waystones-nexus/waystones">Source on GitHub</a> ·
-          <a class="font-bold text-indigo-600" href="https://waystones.cloud/?utm_source=waystones-app&amp;utm_medium=static">Waystones Cloud</a>
+          <a class="font-bold text-indigo-ink" href="https://waystones.cloud/docs/designer/overview">Documentation</a> ·
+          <a class="font-bold text-indigo-ink" href="https://github.com/waystones-nexus/waystones">Source on GitHub</a> ·
+          <a class="font-bold text-indigo-ink" href="https://waystones.cloud/?utm_source=waystones-app&amp;utm_medium=static">Waystones Cloud</a>
         </p>
         <noscript><p class="text-slate-500">Waystones runs in your browser and needs JavaScript enabled.</p></noscript>
       </main>

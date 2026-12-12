@@ -63,7 +63,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
               </h4>
               <div className="flex items-center gap-2">
                 {quest.isMandatory && !isCompleted && (
-                  <span className="text-[8px] font-black px-1.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 uppercase tracking-widest">
+                  <span className="text-[8px] font-black px-1.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-ink border border-indigo-100 uppercase tracking-widest">
                      REQUIRED
                   </span>
                 )}
@@ -121,7 +121,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
             <LayoutDashboard size={22} />
           </div>
           <div>
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600">Ambient Alignments</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-ink">Ambient Alignments</h3>
             <p className="text-[15px] font-black text-slate-800 mt-0.5 tracking-tight">Active Quests</p>
           </div>
         </div>
@@ -199,7 +199,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
                   {mandatory.length > 0 && (
                     <div className="space-y-3">
                       <div className="flex items-center gap-3 px-1 mb-4">
-                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600/80">Required Alignments</h4>
+                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-ink/80">Required Alignments</h4>
                         <div className="h-[1px] flex-1 bg-indigo-50" />
                       </div>
                       {mandatory.map((state) => renderQuestItem(state))}
@@ -245,7 +245,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
       {/* Footer */}
       <div className="px-8 py-5 bg-slate-50/50 border-t border-slate-100/50 flex items-center justify-between">
          <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${completedCount === totalCount ? 'bg-emerald-500' : 'bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(79,70,229,0.4)]'}`} />
+            <div className={`w-2 h-2 rounded-full ${completedCount === totalCount ? 'bg-emerald-500' : 'bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(50,18,122,0.4)]'}`} />
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.1em]">
               {completedCount === totalCount ? 'Alignment Complete' : 'Harmonizing Nodes...'}
             </p>
@@ -264,7 +264,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
          {onReset && (
            <button
             onClick={onReset}
-            className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 hover:text-indigo-600 uppercase tracking-widest transition-colors group"
+            className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 hover:text-indigo-ink uppercase tracking-widest transition-colors group"
            >
              <RotateCcw size={10} className="group-hover:rotate-[-120deg] transition-transform" />
              Reset Position
@@ -273,7 +273,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
          {isDocked && onUndock && (
            <button
             onClick={onUndock}
-            className="hidden md:flex items-center gap-1.5 text-[9px] font-black text-slate-400 hover:text-indigo-600 uppercase tracking-widest transition-colors group"
+            className="hidden md:flex items-center gap-1.5 text-[9px] font-black text-slate-400 hover:text-indigo-ink uppercase tracking-widest transition-colors group"
            >
              <Anchor size={10} className="group-hover:scale-110 transition-transform" />
              Undock Character
@@ -282,7 +282,7 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({
          {!isDocked && onDock && (
            <button
             onClick={onDock}
-            className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 hover:text-indigo-600 uppercase tracking-widest transition-colors group"
+            className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 hover:text-indigo-ink uppercase tracking-widest transition-colors group"
            >
              <Anchor size={10} className="group-hover:scale-110 transition-transform" />
              Dock Character

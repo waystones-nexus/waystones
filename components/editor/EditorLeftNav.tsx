@@ -78,11 +78,11 @@ const EditorLeftNav: React.FC<EditorLeftNavProps> = ({
 
   const navItemBase =
     'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all text-left';
-  const navItemActive = 'bg-indigo-50 text-indigo-600';
+  const navItemActive = 'bg-indigo-50 text-indigo-ink';
   const navItemInactive = 'text-slate-500 hover:text-slate-700 hover:bg-slate-50';
 
   const importActions = [
-    { label: t.newModel || 'New blank', Icon: Plus, onClick: () => { onNewModel(); setIsImportMenuOpen(false); }, cls: 'text-indigo-600' },
+    { label: t.newModel || 'New blank', Icon: Plus, onClick: () => { onNewModel(); setIsImportMenuOpen(false); }, cls: 'text-indigo-ink' },
     { label: t.github?.importTitle || 'Import from GitHub', Icon: Github, onClick: () => { onGithubImport(); setIsImportMenuOpen(false); }, cls: 'text-slate-600' },
     { label: t.importGis || 'Import GIS file', Icon: Layers, onClick: () => { onImportGis(); setIsImportMenuOpen(false); }, cls: 'text-slate-600' },
     { label: t.importDatabase?.title || 'Import Database', Icon: SERVICE_ICONS.Storage, onClick: () => { onImportDatabase(); setIsImportMenuOpen(false); }, cls: 'text-slate-600' },
@@ -185,7 +185,7 @@ const EditorLeftNav: React.FC<EditorLeftNavProps> = ({
                       onClick={() => { onSelectModelById(m.id); setIsModelSwitcherOpen(false); }}
                       className={`flex-1 flex items-center gap-2 px-3 py-2.5 pr-8 text-left transition-all ${
                         m.id === model.id
-                          ? 'bg-indigo-50 text-indigo-700'
+                          ? 'bg-indigo-50 text-indigo-600'
                           : 'text-slate-600 hover:bg-white'
                       }`}
                     >
@@ -256,7 +256,7 @@ const EditorLeftNav: React.FC<EditorLeftNavProps> = ({
           </span>
           <button
             onClick={onAddLayer}
-            className="text-[10px] font-black text-indigo-600 hover:underline flex items-center gap-1 shrink-0"
+            className="text-[10px] font-black text-indigo-ink hover:underline flex items-center gap-1 shrink-0"
           >
             <Plus size={12} />
             {t.addLayer}

@@ -114,10 +114,10 @@ const DataCard: React.FC<DataCardProps> = ({ model, t, activeLayerId }) => {
 
           <div style={{ paddingLeft: `${depth * 1.5 + (depth > 0 ? 1.5 : 0)}rem` }}>
             {relationTargetLayer && ft.kind === 'feature-ref' && (
-              <div className="mt-1.5 flex items-center gap-1.5 text-[9px] font-black text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg border border-indigo-100 w-fit">
+              <div className="mt-1.5 flex items-center gap-1.5 text-[9px] font-black text-indigo-ink bg-indigo-50 px-2 py-1 rounded-lg border border-indigo-100 w-fit">
                 <Link size={10} />
                 <span>{t.relationTypes?.[ft.relationType] || ft.relationType}</span>
-                <span className="bg-indigo-100 text-indigo-700 px-1.5 rounded font-black">[{prop.multiplicity}]</span>
+                <span className="bg-indigo-100 text-indigo-600 px-1.5 rounded font-black">[{prop.multiplicity}]</span>
                 <ChevronRight size={10} className="text-indigo-300" />
                 <span className="text-indigo-800">{relationTargetLayer}</span>
               </div>
@@ -242,7 +242,7 @@ const DataCard: React.FC<DataCardProps> = ({ model, t, activeLayerId }) => {
                   <div>
                     <h3 className="text-sm font-black text-slate-800 flex items-center gap-2.5 flex-wrap">
                        <div className="w-5 h-5 rounded-lg border border-slate-200 shadow-sm shrink-0" style={{ backgroundColor: layer.style.simpleColor }} />
-                       <span className="text-indigo-600"><Layers size={18} /></span>
+                       <span className="text-indigo-ink"><Layers size={18} /></span>
                        <span className="tracking-tight">{layer.name}</span>
                        {layer.isAbstract && (
                          <span className="text-[8px] font-black text-violet-500 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-full uppercase tracking-wider">{t.abstract || 'abstract'}</span>
@@ -255,7 +255,7 @@ const DataCard: React.FC<DataCardProps> = ({ model, t, activeLayerId }) => {
                     {layer.description && <p className="text-[10px] text-slate-400 mt-1.5 font-medium leading-relaxed max-w-md">{layer.description}</p>}
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
-                      <div className="flex items-center gap-2 bg-white text-indigo-600 px-3 py-1.5 rounded-xl border border-indigo-100 shadow-sm transition-transform group-hover:scale-105">
+                      <div className="flex items-center gap-2 bg-white text-indigo-ink px-3 py-1.5 rounded-xl border border-indigo-100 shadow-sm transition-transform group-hover:scale-105">
                         <GeomIcon size={14} />
                         <span className="text-[9px] font-black uppercase whitespace-nowrap tracking-widest">{t.geometryTypes[layer.geometryType] || layer.geometryType}</span>
                       </div>
@@ -284,7 +284,7 @@ const DataCard: React.FC<DataCardProps> = ({ model, t, activeLayerId }) => {
                                 )}
                             </div>
                         )}
-                        <div className="px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border border-indigo-200 bg-indigo-50 text-indigo-700 whitespace-nowrap shadow-sm">{t.geometryTypes[layer.geometryType] || layer.geometryType}</div>
+                        <div className="px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border border-indigo-200 bg-indigo-50 text-indigo-600 whitespace-nowrap shadow-sm">{t.geometryTypes[layer.geometryType] || layer.geometryType}</div>
                         </div>
                     </div>
                   )}
@@ -314,7 +314,7 @@ const DataCard: React.FC<DataCardProps> = ({ model, t, activeLayerId }) => {
                                        {isStyleAttribute && (
                                          <div className="w-3 h-3 rounded-full shrink-0 shadow-sm ring-2 ring-white" style={{ backgroundColor: layer.style.categorizedColors?.[v.code] || '#ccc' }} />
                                        )}
-                                       <span className={`text-[10px] font-black mono shrink-0 px-1.5 py-0.5 rounded bg-slate-50 ${isStyleAttribute ? 'text-amber-700' : 'text-indigo-600'}`}>{v.code}</span>
+                                       <span className={`text-[10px] font-black mono shrink-0 px-1.5 py-0.5 rounded bg-slate-50 ${isStyleAttribute ? 'text-amber-700' : 'text-indigo-ink'}`}>{v.code}</span>
                                        <span className="text-xs font-bold text-slate-700 truncate">{v.label}</span>
                                     </div>
                                     {v.description && (

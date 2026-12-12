@@ -8,8 +8,8 @@ export const CORE_STYLES = `
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
       --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-      --brand-light: #eef2ff;
-      --brand-border: #c7d2fe;
+      --brand-light: #f2f2ff;
+      --brand-border: #d1cefe;
     }
     body { font-family: 'DM Sans', system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; -webkit-font-smoothing: antialiased; }
     h1, h2, h3 { color: var(--brand); font-weight: 700; letter-spacing: -0.02em; }

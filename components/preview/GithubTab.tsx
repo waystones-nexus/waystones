@@ -208,7 +208,7 @@ const GithubTab: React.FC<GithubTabProps> = ({
               activeStep === step.n
                 ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
                 : activeStep > step.n
-                  ? 'bg-indigo-100 text-indigo-600'
+                  ? 'bg-indigo-100 text-indigo-ink'
                   : 'bg-slate-100 text-slate-400'
             }`}>
               {activeStep > step.n
@@ -253,7 +253,7 @@ const GithubTab: React.FC<GithubTabProps> = ({
                       type="text" 
                       value={suggestedVersion} 
                       onChange={e => setSuggestedVersion(e.target.value)}
-                      className="w-full bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-5 py-4 font-mono text-indigo-700 text-lg outline-none focus:border-indigo-500 transition-all"
+                      className="w-full bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-5 py-4 font-mono text-indigo-600 text-lg outline-none focus:border-indigo-500 transition-all"
                     />
                     <div className="absolute -left-3 top-1/2 -translate-y-1/2 bg-white p-1 rounded-full shadow-md border border-slate-100 text-indigo-500">
                       <ArrowRight size={16} />
@@ -326,12 +326,12 @@ const GithubTab: React.FC<GithubTabProps> = ({
          
          {!useOAuth && (
          <div className="bg-indigo-50 rounded-2xl md:rounded-3xl p-4 md:p-5 border border-indigo-100 space-y-2 md:space-y-3">
-            <div className="flex items-center gap-2 md:gap-3 text-indigo-700">
+            <div className="flex items-center gap-2 md:gap-3 text-indigo-600">
               <HelpCircle size={18} />
               <h5 className="text-[10px] md:text-[11px] font-black uppercase tracking-widest">{t.github.tokenHelp}</h5>
             </div>
             <p className="text-[10px] md:text-xs text-indigo-900/60 font-medium leading-relaxed">{t.github.tokenPermissions}</p>
-            <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-indigo-600 font-black text-[9px] md:text-[10px] uppercase tracking-widest hover:underline">
+            <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-indigo-ink font-black text-[9px] md:text-[10px] uppercase tracking-widest hover:underline">
               GitHub Settings <ExternalLink size={12} />
             </a>
          </div>
@@ -342,7 +342,7 @@ const GithubTab: React.FC<GithubTabProps> = ({
               {!useOAuth ? (
                 <button
                   onClick={() => setUseOAuth(true)}
-                  className="text-xs text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
+                  className="text-xs text-indigo-ink hover:text-indigo-800 font-medium transition-colors"
                 >
                   {o.enableButton || 'Use GitHub OAuth instead'}
                 </button>

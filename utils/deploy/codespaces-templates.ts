@@ -102,7 +102,7 @@ export function generateViewerIndexHtml(model: DataModel): string {
     padding: 8px 12px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.2);
     max-width: 320px;
   }
-  #status a { color: #4f46e5; }
+  #status a { color: #4c33a2; }
   #stac-link { margin-top: 4px; }
 </style>
 </head>

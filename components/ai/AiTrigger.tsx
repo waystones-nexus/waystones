@@ -39,12 +39,12 @@ const AiTrigger: React.FC<AiTriggerProps> = ({
         title={tooltip}
         disabled={isLoading}
         className={`flex items-center justify-center w-7 h-7 rounded-lg transition-all shrink-0
-          ${hasError ? 'text-rose-400 hover:text-rose-600 bg-rose-50' : 'text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50'}
+          ${hasError ? 'text-rose-400 hover:text-rose-600 bg-rose-50' : 'text-indigo-400 hover:text-indigo-ink hover:bg-indigo-50'}
           ${isLoading ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
       >
         <Sparkles size={sparklesSize} className={isActive ? 'animate-pulse' : ''} />
         {aiLang && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center p-0.5 min-w-[12px] h-[12px] bg-indigo-100 text-indigo-600 rounded-full text-[6px] font-black uppercase ring-1 ring-white">
+          <span className="absolute -top-1 -right-1 flex items-center justify-center p-0.5 min-w-[12px] h-[12px] bg-indigo-100 text-indigo-ink rounded-full text-[6px] font-black uppercase ring-1 ring-white">
             {aiLang}
           </span>
         )}
@@ -61,7 +61,7 @@ const AiTrigger: React.FC<AiTriggerProps> = ({
       disabled={isLoading}
       className={`flex items-center gap-1 text-[9px] font-black uppercase
         tracking-widest px-2 py-1 rounded-lg transition-all
-        ${hasError ? 'text-rose-400 bg-rose-50' : 'text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50'}
+        ${hasError ? 'text-rose-400 bg-rose-50' : 'text-indigo-400 hover:text-indigo-ink hover:bg-indigo-50'}
         ${isLoading ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
     >
       <Sparkles size={sparklesSize} className={isActive ? 'animate-pulse' : ''} />

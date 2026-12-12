@@ -46,7 +46,7 @@ const Guide: React.FC<GuideProps> = ({ onClose, t }) => {
     {
       title: t.guide.sections.connect,
       desc: t.guide.sections.connectDesc,
-      icon: <CloudUpload className="text-indigo-600" size={32} />,
+      icon: <CloudUpload className="text-indigo-ink" size={32} />,
       color: "bg-indigo-50",
       accent: "border-indigo-100",
       secondaryIcon: <Database className="text-indigo-400" size={16} />,
@@ -119,7 +119,7 @@ const Guide: React.FC<GuideProps> = ({ onClose, t }) => {
             href="https://waystones.cloud/docs/designer/overview"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto mr-3 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 hover:text-indigo-600 bg-white/50 backdrop-blur-md px-3 py-1 rounded-full border border-white/50 shadow-sm"
+            className="ml-auto mr-3 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 hover:text-indigo-ink bg-white/50 backdrop-blur-md px-3 py-1 rounded-full border border-white/50 shadow-sm"
           >
             <BookOpen size={12} />
             {t.guide.fullDocs}
@@ -127,7 +127,7 @@ const Guide: React.FC<GuideProps> = ({ onClose, t }) => {
           <button 
             onClick={onClose} 
             aria-label="Close guide"
-            className="p-2.5 rounded-2xl bg-white/50 backdrop-blur-md text-slate-400 hover:text-indigo-600 hover:bg-white transition-all active:scale-90 border border-white/50 shadow-sm"
+            className="p-2.5 rounded-2xl bg-white/50 backdrop-blur-md text-slate-400 hover:text-indigo-ink hover:bg-white transition-all active:scale-90 border border-white/50 shadow-sm"
           >
             <X size={20} />
           </button>
@@ -138,7 +138,7 @@ const Guide: React.FC<GuideProps> = ({ onClose, t }) => {
           <div key={currentStep} className="animate-in fade-in slide-in-from-bottom-8 duration-500 flex flex-col items-center">
             <div className={`w-24 h-24 ${activeSection.color} ${activeSection.accent} border-4 rounded-[42px] flex items-center justify-center mb-10 shadow-xl relative`}>
               {activeSection.icon}
-              <div className="absolute -bottom-3 -right-3 w-12 h-12 bg-white rounded-2xl shadow-lg border-2 border-slate-50 flex items-center justify-center text-indigo-600">
+              <div className="absolute -bottom-3 -right-3 w-12 h-12 bg-white rounded-2xl shadow-lg border-2 border-slate-50 flex items-center justify-center text-indigo-ink">
                 {activeSection.secondaryIcon}
               </div>
             </div>

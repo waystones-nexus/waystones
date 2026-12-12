@@ -317,7 +317,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({ model, t, lang, onUpdateModel
                 onClick={() => isDone && setStep(i)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
                   isActive ? 'bg-indigo-600 text-white shadow-lg' :
-                  isDone   ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 cursor-pointer' :
+                  isDone   ? 'bg-indigo-50 text-indigo-ink hover:bg-indigo-100 cursor-pointer' :
                              'bg-slate-100 text-slate-400 cursor-default'
                 }`}
               >
@@ -441,7 +441,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({ model, t, lang, onUpdateModel
             <div>
               <h2 className="text-2xl font-black tracking-tight text-slate-900">{q.stepStyleTitle || st.title || 'Styling'}</h2>
               <p className="text-sm text-slate-400 font-medium">{q.stepStyleDesc}</p>
-              <div className="flex items-center gap-2 text-xs text-indigo-600 font-medium mt-1">
+              <div className="flex items-center gap-2 text-xs text-indigo-ink font-medium mt-1">
                 <GripVertical size={14} />
                 <span>{q.dragToReorderLayers || 'Drag layers to reorder rendering order'}</span>
               </div>
@@ -487,7 +487,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({ model, t, lang, onUpdateModel
                   >
                      <div id="dp-style-layer-handle" className="flex items-center gap-2">
                       <GripVertical size={16} className="text-slate-400 cursor-move" />
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold transition-colors ${isCollapsed ? 'bg-slate-100 text-slate-500' : 'bg-indigo-100 text-indigo-600'}`}>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold transition-colors ${isCollapsed ? 'bg-slate-100 text-slate-500' : 'bg-indigo-100 text-indigo-ink'}`}>
                         {(() => {
                           const Icon = GEOM_ICONS[layer.geometryType] || Layers;
                           return typeof Icon === 'string' ? Icon : <Icon size={20} />;

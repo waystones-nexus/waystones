@@ -655,7 +655,7 @@ const App: React.FC = () => {
               <button
                 aria-label="Toggle Sidebar"
                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 left-0 z-[150] w-6 h-12 bg-white border border-slate-200 items-center justify-center rounded-r-xl shadow-md text-slate-400 hover:text-indigo-600 hover:bg-slate-50 transition-all duration-500
+                className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 left-0 z-[150] w-6 h-12 bg-white border border-slate-200 items-center justify-center rounded-r-xl shadow-md text-slate-400 hover:text-indigo-ink hover:bg-slate-50 transition-all duration-500
               ${sidebarCollapsed ? 'translate-x-0' : 'translate-x-64 xl:translate-x-72'}
             `}
               >
@@ -670,7 +670,7 @@ const App: React.FC = () => {
               {selectedModel ? (
                 activeTab === 'mapper' ? (
                   <div className="flex-1 overflow-y-auto p-4 md:p-10 lg:p-14 min-w-0 custom-scrollbar scroll-smooth">
-                    <button onClick={() => setActiveTab('editor')} className="mb-6 md:mb-10 flex items-center gap-3 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-600 transition-colors group">
+                    <button onClick={() => setActiveTab('editor')} className="mb-6 md:mb-10 flex items-center gap-3 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-ink transition-colors group">
                       <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-sm group-hover:border-indigo-200 group-hover:bg-indigo-50 transition-all"><ChevronLeft size={16} /></div>
                       {t.cancel}
                     </button>
@@ -715,7 +715,7 @@ const App: React.FC = () => {
                   </div>
                 ) : activeTab === 'deploy' ? (
                   <div className="flex-1 overflow-y-auto p-4 md:p-10 lg:p-14 min-w-0 custom-scrollbar scroll-smooth">
-                    <button onClick={() => setActiveTab('editor')} className="mb-6 md:mb-10 flex items-center gap-3 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-600 transition-colors group">
+                    <button onClick={() => setActiveTab('editor')} className="mb-6 md:mb-10 flex items-center gap-3 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-ink transition-colors group">
                       <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-sm group-hover:border-indigo-200 group-hover:bg-indigo-50 transition-all"><ChevronLeft size={16} /></div>
                       {t.cancel}
                     </button>
@@ -840,7 +840,7 @@ const App: React.FC = () => {
                   transform: `translateY(-50%) translateX(${previewCollapsed ? 0 : -previewWidth}px)`,
                   transition: isResizingPreview ? 'none' : 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
                 } : {}}
-                className={`hidden lg:flex absolute top-1/2 right-0 z-[150] w-6 h-12 bg-white border border-slate-200 items-center justify-center rounded-l-xl shadow-md text-slate-400 hover:text-indigo-600 hover:bg-slate-50`}
+                className={`hidden lg:flex absolute top-1/2 right-0 z-[150] w-6 h-12 bg-white border border-slate-200 items-center justify-center rounded-l-xl shadow-md text-slate-400 hover:text-indigo-ink hover:bg-slate-50`}
               >
                 {previewCollapsed ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
               </button>

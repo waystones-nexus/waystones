@@ -117,7 +117,7 @@ const CodelistEditor: React.FC<CodelistEditorProps> = ({ prop, baselineProp, onU
           </PropDiffField>
         </div>
         {mode === 'inline' && !isGhost && (
-          <button onClick={handleAddCodeValue} className="text-[10px] font-black uppercase tracking-widest text-indigo-600 hover:text-white hover:bg-indigo-600 transition-all bg-indigo-50 px-5 py-3 rounded-xl border border-indigo-100 flex items-center justify-center gap-2">
+          <button onClick={handleAddCodeValue} className="text-[10px] font-black uppercase tracking-widest text-indigo-ink hover:text-white hover:bg-indigo-600 transition-all bg-indigo-50 px-5 py-3 rounded-xl border border-indigo-100 flex items-center justify-center gap-2">
             <Plus size={16} /> {t.addValue}
           </button>
         )}

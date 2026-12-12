@@ -388,7 +388,7 @@ const GitHubRepoBrowser: React.FC<GitHubRepoBrowserProps> = ({
                             key={branch}
                             onClick={() => handleRepoSelect(repo, branch)}
                             className={`w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-100 ${selectedRepo === repo.full_name && selectedBranch === branch
-                                ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                                ? 'bg-indigo-50 text-indigo-600 border border-indigo-200'
                                 : 'text-slate-700'
                               }`}
                           >

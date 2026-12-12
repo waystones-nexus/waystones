@@ -56,7 +56,7 @@ const AiLanguageSelector: React.FC<AiLanguageSelectorProps> = ({ t, lang }) => {
         className={`w-full flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 text-xs font-bold transition-all hover:bg-slate-100 hover:border-slate-200 active:scale-[0.98] ${isOpen ? 'ring-4 ring-indigo-500/10 border-indigo-200 bg-white' : ''}`}
       >
         <div className="flex items-center gap-2.5">
-          <div className="w-5 h-5 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+          <div className="w-5 h-5 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-ink">
             <Globe size={12} />
           </div>
           <span className="text-slate-700">{currentLang.name}</span>
@@ -112,7 +112,7 @@ const AiLanguageSelector: React.FC<AiLanguageSelectorProps> = ({ t, lang }) => {
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all group ${
                           (aiLang || lang) === l.code 
-                            ? 'bg-indigo-50 text-indigo-700' 
+                            ? 'bg-indigo-50 text-indigo-600' 
                             : 'hover:bg-slate-50 text-slate-600 hover:text-slate-900'
                         }`}
                       >
@@ -122,7 +122,7 @@ const AiLanguageSelector: React.FC<AiLanguageSelectorProps> = ({ t, lang }) => {
                             initial={{ scale: 0.5, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                           >
-                            <Check size={14} className="text-indigo-600" />
+                            <Check size={14} className="text-indigo-ink" />
                           </motion.div>
                         )}
                         {(aiLang || lang) !== l.code && (
@@ -150,7 +150,7 @@ const AiLanguageSelector: React.FC<AiLanguageSelectorProps> = ({ t, lang }) => {
               </span>
               <div className="flex items-center gap-1.5 opacity-30 grayscale active:grayscale-0 transition-all cursor-default">
                  <div className="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-pulse" />
-                 <span className="text-[9px] font-bold text-indigo-600">Enhanced Flow</span>
+                 <span className="text-[9px] font-bold text-indigo-ink">Enhanced Flow</span>
               </div>
             </div>
           </motion.div>

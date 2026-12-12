@@ -39,7 +39,7 @@ const UrlImportDialog: React.FC<{
                     <p className="text-[9px] md:text-[10px] text-slate-400 font-black mt-1.5 md:mt-2 uppercase tracking-widest">REST API / OpenAPI</p>
                  </div>
               </div>
-              <button onClick={onClose} className="p-2 md:p-3 rounded-xl bg-slate-50 text-slate-400 hover:text-indigo-600 transition-all shrink-0"><X size={20} className="md:w-6 md:h-6"/></button>
+              <button onClick={onClose} className="p-2 md:p-3 rounded-xl bg-slate-50 text-slate-400 hover:text-indigo-ink transition-all shrink-0"><X size={20} className="md:w-6 md:h-6"/></button>
            </div>
            <div className="space-y-4 md:space-y-5">
               <div>

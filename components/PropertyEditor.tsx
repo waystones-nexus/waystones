@@ -215,7 +215,7 @@ const PropertyEditor: React.FC<PropertyEditorProps> = ({
                 type="checkbox"
                 checked={prop.defaultValue === 'true'}
                 onChange={e => handleUpdate({ defaultValue: e.target.checked ? 'true' : 'false' })}
-                className="w-7 h-7 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
+                className="w-7 h-7 rounded-md border-slate-300 text-indigo-ink focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
               />
               <span className="text-[10px] font-black text-slate-500 uppercase">{prop.defaultValue === 'true' ? 'True' : 'False'}</span>
             </div>
@@ -275,8 +275,8 @@ const PropertyEditor: React.FC<PropertyEditorProps> = ({
       <div onClick={() => setIsOpen(!isOpen)} className={`px-3 py-4 flex items-center justify-between cursor-pointer group ${depth > 0 ? 'bg-slate-50/50 rounded-2xl' : ''}`}>
         <div className="flex items-center gap-4 overflow-hidden">
           <div className="flex flex-col gap-1.5" onClick={e => e.stopPropagation()}>
-            <button disabled={isFirst || isGhost} onClick={() => onMove('up')} className={`p-2 rounded-lg transition-all ${isFirst || isGhost ? 'text-slate-100' : 'text-slate-400 hover:text-indigo-600 hover:bg-slate-50'}`}><ArrowUp size={18} /></button>
-            <button disabled={isLast || isGhost} onClick={() => onMove('down')} className={`p-2 rounded-lg transition-all ${isLast || isGhost ? 'text-slate-100' : 'text-slate-400 hover:text-indigo-600 hover:bg-slate-50'}`}><ArrowDown size={18} /></button>
+            <button disabled={isFirst || isGhost} onClick={() => onMove('up')} className={`p-2 rounded-lg transition-all ${isFirst || isGhost ? 'text-slate-100' : 'text-slate-400 hover:text-indigo-ink hover:bg-slate-50'}`}><ArrowUp size={18} /></button>
+            <button disabled={isLast || isGhost} onClick={() => onMove('down')} className={`p-2 rounded-lg transition-all ${isLast || isGhost ? 'text-slate-100' : 'text-slate-400 hover:text-indigo-ink hover:bg-slate-50'}`}><ArrowDown size={18} /></button>
           </div>
           <div className="w-11 h-11 rounded-xl flex items-center justify-center text-[13px] font-black shrink-0 shadow-sm" style={{ backgroundColor: config.bg, color: config.color }}>{config.icon}</div>
           <div className="min-w-0">
@@ -430,7 +430,7 @@ const PropertyEditor: React.FC<PropertyEditorProps> = ({
                         type="checkbox"
                         checked={!!ft.cascadeDelete}
                         onChange={e => handleUpdate({ fieldType: { ...ft, cascadeDelete: e.target.checked } })}
-                        className="w-6 h-6 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
+                        className="w-6 h-6 rounded border-slate-300 text-indigo-ink focus:ring-indigo-500 accent-indigo-600"
                       />
                       <span className="text-[10px] font-black text-slate-600 uppercase tracking-wide">{t.propCascadeDelete}</span>
                     </label>
@@ -586,7 +586,7 @@ const PropertyEditor: React.FC<PropertyEditorProps> = ({
                 {!isGhost && (
                   <button
                     onClick={handleAddSubProperty}
-                    className={`w-full py-4 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 font-black text-[9px] uppercase tracking-[0.2em] hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 transition-all flex items-center justify-center gap-2 active:scale-[0.99]`}
+                    className={`w-full py-4 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 font-black text-[9px] uppercase tracking-[0.2em] hover:border-indigo-300 hover:text-indigo-ink hover:bg-indigo-50/50 transition-all flex items-center justify-center gap-2 active:scale-[0.99]`}
                   >
                     <Plus size={14} /> {t.addSubProperty || 'Legg til under-felt'}
                   </button>

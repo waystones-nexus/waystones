@@ -370,7 +370,7 @@ const DataMapper: React.FC<DataMapperProps> = ({ model, t, onTransformedData }) 
               <div className="flex flex-wrap gap-3">
                 <button 
                   onClick={() => { setShowUrlInput(false); fileInputRef.current?.click(); }}
-                  className={`flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 py-4 rounded-2xl border-2 transition-all font-black text-[10px] uppercase tracking-widest active:scale-95 ${sourceFilename && !sourceUrl ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-indigo-300'}`}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 py-4 rounded-2xl border-2 transition-all font-black text-[10px] uppercase tracking-widest active:scale-95 ${sourceFilename && !sourceUrl ? 'bg-indigo-50 border-indigo-200 text-indigo-600' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-indigo-300'}`}
                 >
                   {isLoading && !sourceUrl ? <RefreshCw className="animate-spin" size={16} /> : <Upload size={16} />}
                   {t.mapper.uploadSource}

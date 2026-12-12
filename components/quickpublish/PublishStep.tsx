@@ -251,7 +251,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
         <ol className="space-y-3">
           {(useOAuth ? (q.publishGuideStepsOAuth || q.publishGuideSteps) : (q.publishGuideSteps || [])).map((text: string, i: number) => (
             <li key={i} className="flex gap-3 text-sm text-slate-600 font-medium leading-relaxed">
-              <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-black shrink-0 mt-0.5">{i + 1}</span>
+              <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-ink flex items-center justify-center text-xs font-black shrink-0 mt-0.5">{i + 1}</span>
               <span>{text}</span>
             </li>
           ))}
@@ -267,7 +267,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
           {selectedLayers.size} {q.selectedLayers}
         </span>
         {meta.contactOrganization && (
-          <span className="px-3 py-1.5 bg-indigo-50 rounded-xl text-xs font-bold text-indigo-600 border border-indigo-200">
+          <span className="px-3 py-1.5 bg-indigo-50 rounded-xl text-xs font-bold text-indigo-ink border border-indigo-200">
             {meta.contactOrganization}
           </span>
         )}
@@ -301,7 +301,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
                 }`}
               >
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors overflow-hidden ${
-                  isActive ? (isManaged ? 'bg-indigo-50' : 'bg-indigo-100 text-indigo-600') : 'bg-slate-100 text-slate-400'
+                  isActive ? (isManaged ? 'bg-indigo-50' : 'bg-indigo-100 text-indigo-ink') : 'bg-slate-100 text-slate-400'
                 }`}>
                   {isManaged ? (
                     <img
@@ -317,7 +317,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-black text-slate-900">{d.targets?.[tgt]}</p>
                     {isManaged && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[9px] font-black uppercase tracking-widest">Free tier</span>
+                      <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-600 text-[9px] font-black uppercase tracking-widest">Free tier</span>
                     )}
                   </div>
                   <p className="text-[10px] text-slate-400 font-medium mt-0.5 leading-relaxed">{d.targets?.[tgt + 'Desc']}</p>
@@ -362,11 +362,11 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
-                    <Github size={20} className="text-indigo-600" />
+                    <Github size={20} className="text-indigo-ink" />
                   </div>
                   <div>
                     <h4 className="font-semibold text-indigo-900">{o.recommended}</h4>
-                    <p className="text-sm text-indigo-600">{o.recommendedDesc}</p>
+                    <p className="text-sm text-indigo-ink">{o.recommendedDesc}</p>
                   </div>
                 </div>
                 <button
@@ -477,7 +477,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
       )}
       {deployTarget !== 'waystones-cloud' && repoCheckStatus === 'done' && repoAccess && (
         <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold ${
-          willCreatePR ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+          willCreatePR ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-indigo-50 text-indigo-600 border border-indigo-200'
         }`}>
           {willCreatePR ? <GitPullRequest size={14} /> : <Check size={14} strokeWidth={3} />}
           {willCreatePR ? d.repoAccessPR?.replace('{owner}', repoAccess.ownerLogin) : d.repoAccessDirect?.replace('{branch}', ghBranch)}
@@ -492,11 +492,11 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
       {/* Publish result */}
       {deployTarget !== 'waystones-cloud' && publishStatus === 'success' && publishResult?.success && (
         <div className="p-6 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-4 animate-in zoom-in-95 duration-500">
-          <div className="flex items-center gap-2 text-indigo-700">
+          <div className="flex items-center gap-2 text-indigo-600">
             <Check size={20} strokeWidth={3} />
             <span className="text-sm font-black">{d.publishSuccess}</span>
           </div>
-          <p className="text-xs text-indigo-600 font-medium">
+          <p className="text-xs text-indigo-ink font-medium">
             {publishResult.prUrl ? d.prCreatedDesc : d.directPushDesc}
           </p>
           {publishResult.prUrl && (
@@ -526,7 +526,7 @@ const PublishStep: React.FC<PublishStepProps> = ({ model, summary, selectedLayer
               type="checkbox"
               checked={includeData}
               onChange={e => setIncludeData(e.target.checked)}
-              className="mt-1 w-5 h-5 rounded-lg border-2 border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              className="mt-1 w-5 h-5 rounded-lg border-2 border-slate-300 text-indigo-ink focus:ring-indigo-500 cursor-pointer"
             />
             <div className="flex-1">
               <span className="text-sm font-black text-slate-800 block">{d.includeData}</span>

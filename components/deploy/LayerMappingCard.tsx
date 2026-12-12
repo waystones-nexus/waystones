@@ -34,7 +34,7 @@ const LayerMappingCard: React.FC<LayerMappingCardProps> = ({
     <div className={`bg-white rounded-[24px] border transition-all overflow-hidden ${isExpanded ? 'border-indigo-200 ring-4 ring-indigo-500/5' : 'border-slate-200 shadow-sm'}`}>
       <button onClick={onToggle} className="w-full flex items-center justify-between p-6 hover:bg-slate-50 transition-colors">
         <div className="flex items-center gap-4">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isMapped ? 'bg-indigo-50 text-indigo-600' : 'bg-slate-50 text-slate-400'}`}>
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isMapped ? 'bg-indigo-50 text-indigo-ink' : 'bg-slate-50 text-slate-400'}`}>
             {isMapped ? <Check size={20} /> : <Table size={20} />}
           </div>
           <div className="text-left">
@@ -44,7 +44,7 @@ const LayerMappingCard: React.FC<LayerMappingCardProps> = ({
         </div>
         <div className="flex items-center gap-3">
            {mapping?.timestampColumn && (
-              <span className="hidden sm:flex text-[9px] bg-indigo-100 text-indigo-700 px-2 py-1 rounded-lg font-black uppercase tracking-tighter items-center gap-1">
+              <span className="hidden sm:flex text-[9px] bg-indigo-100 text-indigo-600 px-2 py-1 rounded-lg font-black uppercase tracking-tighter items-center gap-1">
                 <Clock size={10} /> delta
               </span>
            )}

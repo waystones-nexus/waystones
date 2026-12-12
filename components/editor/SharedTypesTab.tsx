@@ -52,22 +52,22 @@ const SharedTypesTab: React.FC<SharedTypesTabProps> = ({
       <div className="flex gap-6 border-b border-slate-200 pb-px">
         <button
           onClick={() => setSubTab('types')}
-          className={`flex items-center gap-1.5 pb-3 text-[10px] font-black uppercase tracking-widest transition-all border-b-2 ${subTab === 'types' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+          className={`flex items-center gap-1.5 pb-3 text-[10px] font-black uppercase tracking-widest transition-all border-b-2 ${subTab === 'types' ? 'border-indigo-600 text-indigo-ink' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
         >
           <Box size={13} />
           {t.sharedTypes || 'Types'}
           {sharedTypes.length > 0 && (
-            <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-black ${subTab === 'types' ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'}`}>{sharedTypes.length}</span>
+            <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-black ${subTab === 'types' ? 'bg-indigo-100 text-indigo-ink' : 'bg-slate-100 text-slate-500'}`}>{sharedTypes.length}</span>
           )}
         </button>
         <button
           onClick={() => setSubTab('enums')}
-          className={`flex items-center gap-1.5 pb-3 text-[10px] font-black uppercase tracking-widest transition-all border-b-2 ${subTab === 'enums' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+          className={`flex items-center gap-1.5 pb-3 text-[10px] font-black uppercase tracking-widest transition-all border-b-2 ${subTab === 'enums' ? 'border-indigo-600 text-indigo-ink' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
         >
           <Hash size={13} />
           {t.sharedCodelists}
           {sharedEnums.length > 0 && (
-            <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-black ${subTab === 'enums' ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'}`}>{sharedEnums.length}</span>
+            <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-black ${subTab === 'enums' ? 'bg-indigo-100 text-indigo-ink' : 'bg-slate-100 text-slate-500'}`}>{sharedEnums.length}</span>
           )}
         </button>
       </div>
@@ -77,7 +77,7 @@ const SharedTypesTab: React.FC<SharedTypesTabProps> = ({
         <>
           <div className="flex items-center justify-between mb-4 px-2">
             <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">{t.sharedTypes}</h3>
-            <button onClick={onAddSharedType} className="text-xs font-black text-indigo-600 hover:underline flex items-center gap-1.5 shrink-0"><Plus size={14} /> {t.addSharedType}</button>
+            <button onClick={onAddSharedType} className="text-xs font-black text-indigo-ink hover:underline flex items-center gap-1.5 shrink-0"><Plus size={14} /> {t.addSharedType}</button>
           </div>
 
           <div className="flex flex-wrap gap-2 md:gap-3 px-1 pb-4">

@@ -13,7 +13,7 @@ const UserManual: React.FC<UserManualProps> = ({ t }) => {
     {
       title: t.manual.step1Title,
       desc: t.manual.step1Desc,
-      icon: <Layers size={24} className="text-indigo-600" />,
+      icon: <Layers size={24} className="text-indigo-ink" />,
       bg: "bg-indigo-50",
       border: "border-indigo-100"
     },

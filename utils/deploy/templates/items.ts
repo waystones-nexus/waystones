@@ -35,7 +35,7 @@ export function generateItemsHtml(_model: DataModel): string {
   .filter-row-val { flex: 2; min-width: 0; }
   .filter-row label { display:block; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.06em; color:#94a3b8; font-weight:700; margin-bottom:0.3rem; }
   .filter-row select, .filter-row input { width:100%; font-size:0.85rem; padding:0.455rem 0.65rem; border:1px solid #cbd5e1; border-radius:0.4rem; color:#334155; background:#f8fafc; transition:all 0.15s; outline:none; }
-  .filter-row select:focus, .filter-row input:focus { border-color:var(--brand); background:#fff; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1); }
+  .filter-row select:focus, .filter-row input:focus { border-color:var(--brand); background:#fff; box-shadow: 0 0 0 2px rgba(50, 18, 122, 0.1); }
   .btn-remove-row { background:none; border:none; color:#cbd5e1; padding:0.45rem; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center; }
   .btn-remove-row:hover { color:#ef4444; background:#fef2f2; border-radius:0.35rem; }
   .btn-add-filter { display:inline-flex; align-items:center; gap:0.45rem; background:#fff; border:1px solid #e2e8f0; color:#64748b; font-size:0.8rem; font-weight:700; padding:0.55rem 1.1rem; border-radius:0.5rem; cursor:pointer; transition:all 0.15s; width: 100%; justify-content: center; margin-bottom: 1.5rem; box-shadow:var(--shadow-sm); }
@@ -43,8 +43,8 @@ export function generateItemsHtml(_model: DataModel): string {
   .filter-section-title { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#94a3b8; font-weight:800; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
   .filter-section-title::after { content:""; flex:1; height:1px; background:#f1f5f9; }
   .filter-actions { display:flex; gap:0.75rem; align-items:center; }
-  .btn-filter-apply { background:var(--brand); color:#fff; border:none; border-radius:0.5rem; font-size:0.82rem; font-weight:700; padding:0.55rem 1.4rem; cursor:pointer; transition:all 0.2s; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2); }
-  .btn-filter-apply:hover { background:var(--brand-dark); transform:translateY(-1px); box-shadow: 0 6px 12px -2px rgba(99, 102, 241, 0.3); }
+  .btn-filter-apply { background:var(--brand); color:#fff; border:none; border-radius:0.5rem; font-size:0.82rem; font-weight:700; padding:0.55rem 1.4rem; cursor:pointer; transition:all 0.2s; box-shadow: 0 4px 6px -1px rgba(50, 18, 122, 0.2); }
+  .btn-filter-apply:hover { background:var(--brand-dark); transform:translateY(-1px); box-shadow: 0 6px 12px -2px rgba(50, 18, 122, 0.3); }
   .btn-filter-apply:active { transform:translateY(0); }
   .btn-filter-clear { background:#fff; border:1px solid #e2e8f0; border-radius:0.5rem; font-size:0.82rem; font-weight:700; padding:0.55rem 1.4rem; color:#64748b; cursor:pointer; transition:all 0.2s; }
   .btn-filter-clear:hover { border-color:#94a3b8; color:#334155; background:#f8fafc; }

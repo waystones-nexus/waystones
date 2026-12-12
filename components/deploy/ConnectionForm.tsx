@@ -134,7 +134,7 @@ const ConnectionForm: React.FC<ConnectionFormProps> = ({
         )}
         {sourceType === 'supabase' && (
           <React.Fragment>
-            <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-xs text-indigo-700 mb-4">
+            <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-xs text-indigo-600 mb-4">
               Find your connection string in the Supabase Dashboard under{' '}
               <strong>Project Settings → Database → Connection string</strong> (URI format).
             </div>
@@ -210,7 +210,7 @@ const ConnectionForm: React.FC<ConnectionFormProps> = ({
                   }
                 }} />
                 {localDataFile ? (
-                  <div className="flex items-center gap-3 bg-indigo-50 text-indigo-700 px-5 py-3 rounded-2xl border border-indigo-200">
+                  <div className="flex items-center gap-3 bg-indigo-50 text-indigo-600 px-5 py-3 rounded-2xl border border-indigo-200">
                     <Check size={16} strokeWidth={3} />
                     <span className="text-xs font-black truncate flex-1">{localDataFile.filename}</span>
                     <span className="text-[10px] font-bold text-indigo-500">{localDataFile.blob.size < 1024 * 1024 ? `${(localDataFile.blob.size / 1024).toFixed(1)} KB` : `${(localDataFile.blob.size / (1024 * 1024)).toFixed(1)} MB`}</span>

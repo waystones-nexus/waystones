@@ -2,9 +2,9 @@ export { i18n } from './i18n';
 export { uid, createEmptyCodeValue, createEmptyProperty, createEmptyField, createEmptyLayer, createEmptySharedType, createEmptyModel } from './utils/factories';
 
 export const COLORS = {
-  primary: "#6366F1", // Indigo 500
-  primaryDark: "#4338CA", // Indigo 700
-  primaryLight: "#EEF2FF", // Indigo 50
+  primary: "#614CBD", // Persian indigo 500
+  primaryDark: "#32127A", // Persian indigo 600
+  primaryLight: "#F2F2FF", // Persian indigo 50
   blue: "#1A4B8C",
   blueLight: "#E6F0FA",
   green: "#1B6B4A",
@@ -31,7 +31,7 @@ export const PRIMITIVE_TYPE_CONFIG: Record<string, { color: string; bg: string; 
   'boolean': { color: "#A855F7", bg: "#F3E8FF", icon: "⊙" },
   'date':    { color: "#10B981", bg: "#ECFDF5", icon: "▦" },
   'date-time': { color: "#059669", bg: "#D1FAE5", icon: "⏱" },
-  'json':    { color: "#6366F1", bg: "#EEF2FF", icon: "{ }" },
+  'json':    { color: "#4C33A2", bg: "#F2F2FF", icon: "{ }" },
 };
 
 /** Get the visual config for a field, using primitive sub-config when applicable */
@@ -56,7 +56,7 @@ export const SERVICE_ICONS: Record<string, any> = {
 };
 
 export const SERVICE_COLORS = {
-  OAPIF: "bg-indigo-50 text-indigo-600 border-indigo-100",
+  OAPIF: "bg-indigo-50 text-indigo-ink border-indigo-100",
   Tiles: "bg-sky-50 text-sky-600 border-sky-100",
   STAC: "bg-emerald-50 text-emerald-600 border-emerald-100",
   WMS: "bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100",
