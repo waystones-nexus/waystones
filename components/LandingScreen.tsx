@@ -312,7 +312,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
             <h2 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">{l.cloudCardTitle}</h2>
             <p className="text-sm text-slate-500 font-medium leading-relaxed">{l.cloudCardDesc}</p>
           </div>
-          <span className="inline-flex items-center justify-center gap-2 self-start md:self-center shrink-0 rounded-2xl bg-indigo-600 group-hover:bg-indigo-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200/50 transition-colors">
+          <span className="inline-flex items-center justify-center gap-2 self-start md:self-center shrink-0 rounded-2xl bg-indigo-600 group-hover:bg-indigo-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200/50 transition-colors">
             {l.cloudCardButton} <ArrowRight size={16} />
           </span>
         </a>
