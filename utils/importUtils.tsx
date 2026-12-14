@@ -1,6 +1,7 @@
 import { DataModel, Layer, Field, FieldType, GeometryType, PropertyConstraints, ImportWarning, ImportError, ImportValidationResult } from '../types';
 import { createEmptyModel, createEmptyField, createEmptyLayer } from '../constants';
 import { normalizeGeometryType } from './geomUtils';
+import { isGenericGeometryType, sampleGeometryType } from './gpkgGeometry';
 import { mapSqlTypeToFieldType } from './typeMapUtils';
 import { sanitizeTechnicalName } from './nameSanitizer';
 import yaml from 'js-yaml';
@@ -359,8 +360,12 @@ export const processGpkgFile = async (file: File): Promise<{
       // Geometry metadata + SRS
       const geomMetaRes = db.exec(`SELECT column_name, geometry_type_name, srs_id FROM gpkg_geometry_columns WHERE table_name = '${tableName}'`);
       if (geomMetaRes.length > 0 && geomMetaRes[0].values.length > 0) {
-        geometryColumnName = sanitizeTechnicalName(String(geomMetaRes[0].values[0][0]));
-        geometryType = normalizeGeometryType(String(geomMetaRes[0].values[0][1]));
+        const rawColumn = String(geomMetaRes[0].values[0][0]);
+        const declaredType = String(geomMetaRes[0].values[0][1]);
+        geometryColumnName = sanitizeTechnicalName(rawColumn);
+        geometryType = isGenericGeometryType(declaredType)
+          ? sampleGeometryType(db, tableName, rawColumn) ?? normalizeGeometryType(declaredType)
+          : normalizeGeometryType(declaredType);
         srid = Number(geomMetaRes[0].values[0][2]) || 25833;
         globalSrid = srid;
       }
