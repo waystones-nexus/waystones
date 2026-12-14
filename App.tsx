@@ -606,7 +606,7 @@ const App: React.FC = () => {
           />
         )}
 
-        <Header t={t} lang={lang} onShowGuide={() => setShowGuide(true)} onHome={() => setActiveTab('landing')} />
+        <Header t={t} lang={lang} onShowGuide={() => setShowGuide(true)} onHome={() => setActiveTab('landing')} isLanding={activeTab === 'landing'} />
 
         {/* Landing screen — full width, no panels */}
         {activeTab === 'landing' && (

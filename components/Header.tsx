@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { HelpCircle, Sparkles, X, Activity, Check, AlertTriangle, Github, ChevronDown } from 'lucide-react';
+import { HelpCircle, Sparkles, X, Activity, Check, AlertTriangle, Github, ChevronDown, Cloud } from 'lucide-react';
 import { Language } from '../types';
 import { AiProvider, getProvider, setProvider, getApiKey, saveApiKey, clearApiKey, getTrialUsesLeft, SUPPORTED_LANGUAGES } from '../utils/aiService';
 import { useAiStatus } from '../hooks/useAiStatus';
@@ -16,7 +16,9 @@ const Header: React.FC<{
   lang: Language;
   onShowGuide: () => void;
   onHome?: () => void;
-}> = ({ t, lang, onShowGuide, onHome }) => {
+  /** On the landing page the header stays plain: no quest widget, no AI trial count. */
+  isLanding?: boolean;
+}> = ({ t, lang, onShowGuide, onHome, isLanding = false }) => {
   const [showAiPanel, setShowAiPanel] = React.useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -161,7 +163,7 @@ const Header: React.FC<{
               {t.landing?.headerBadge || 'Designer'}
             </span>
           </div>
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mt-1 sm:mt-1.5 leading-none hidden sm:block">
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mt-1 sm:mt-1.5 leading-none hidden sm:block">
             {t.appSubtitle}
           </span>
         </div>
@@ -182,7 +184,7 @@ const Header: React.FC<{
                   {aiStatus.provider}
                 </span>
               )}
-              {aiStatus.hasDefaultKey && !getApiKey() && aiStatus.trialUsesLeft > 0 && (
+              {!isLanding && aiStatus.hasDefaultKey && !getApiKey() && aiStatus.trialUsesLeft > 0 && (
                 <span className="hidden md:block text-[10px] font-black uppercase bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-lg">
                   {aiStatus.trialUsesLeft} {t.ai?.left || 'LEFT'}
                 </span>
@@ -289,9 +291,10 @@ const Header: React.FC<{
             target="_blank"
             rel="noopener noreferrer"
             title="GitHub - View Source Code"
-            className="hidden sm:flex text-slate-300 hover:text-slate-800 transition-colors"
+            className="hidden sm:flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 transition-colors"
           >
-            <Github size={20} />
+            <Github size={16} />
+            <span className="hidden md:inline">GitHub</span>
           </a>
 
           <a
@@ -327,14 +330,15 @@ const Header: React.FC<{
           target="_blank"
           rel="noopener noreferrer"
           title="Waystones Cloud - managed hosting, free to start"
-          className="hidden sm:inline-flex items-center text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl bg-indigo-600 text-white px-5 py-2.5 hover:bg-indigo-700 shadow-lg shadow-indigo-200/60 transition-all shrink-0"
+          className="hidden sm:inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.15em] rounded-2xl text-indigo-ink border border-indigo-100 hover:border-indigo-200 hover:bg-indigo-50/50 px-4 py-2.5 transition-all shrink-0"
         >
+          <Cloud size={16} />
           {t.landing?.headerCloud || 'Cloud'}
         </a>
 
         {/* Quest Docked Icon */}
         <AnimatePresence>
-          {isDocked && (
+          {isDocked && !isLanding && (
             <div className="relative" ref={questPanelRef}>
               <button
                 onClick={() => setShowQuestPanel(!showQuestPanel)}

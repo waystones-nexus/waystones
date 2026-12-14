@@ -1,7 +1,7 @@
 {
   "short_name": "Waystones",
   "name": "Waystones | Geospatial Orchestration",
-  "description": "Open-source geospatial orchestration engine for design and publishing.",
+  "description": "Open-source geodata designer and service generator.",
   "icons": [
     {
       "src": "/favicon.svg",
