@@ -39,6 +39,7 @@ export const en = {
     headerDocs: "Docs",
     headerGuide: "Guide",
     headerCloud: "Cloud",
+    headerBadge: "Designer",
     heroOutputLabel: "What you get",
     cloudCardLabel: "Waystones Cloud",
     cloudCardTitle: "Just want your data online?",

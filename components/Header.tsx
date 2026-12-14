@@ -158,7 +158,7 @@ const Header: React.FC<{
           <div className="flex items-center gap-2">
             <span className="text-lg sm:text-xl font-black text-slate-800 tracking-tighter leading-none">{t.appTitle}</span>
             <span className="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.2em] text-indigo-500">
-              Designer
+              {t.landing?.headerBadge || 'Designer'}
             </span>
           </div>
           <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mt-1 sm:mt-1.5 leading-none hidden sm:block">
