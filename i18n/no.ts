@@ -39,6 +39,7 @@ export const no = {
     headerDocs: "Docs",
     headerGuide: "Veiledning",
     headerCloud: "Cloud",
+    headerBadge: "Designverktøy",
     heroOutputLabel: "Du får",
     cloudCardLabel: "Waystones Cloud",
     cloudCardTitle: "Vil du bare ha dataene dine på nett?",
