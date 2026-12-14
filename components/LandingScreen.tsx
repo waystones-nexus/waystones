@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useAmbient } from '../contexts/AmbientContext';
 import type { Translations } from '../i18n/index';
-import { Upload, PenTool, Github, Plus, ArrowRight, Database, Loader2, Layers, Globe, Server, Cloud, Zap, GitBranch, Code2, Rocket, CloudUpload, Package, Map, Search } from 'lucide-react';
+import { Upload, PenTool, Github, Plus, ArrowRight, MoveRight, Database, Loader2, Layers, Globe, Server, Cloud, Zap, GitBranch, Code2, Rocket, CloudUpload, Package, Map, Search } from 'lucide-react';
 import { DataModel } from '../types';
 import { SERVICE_ICONS, SERVICE_COLORS } from '../constants';
 
@@ -57,55 +57,75 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center p-6 md:p-12 pt-20 md:pt-28 bg-slate-50 overflow-y-auto">
+    <div className="flex-1 flex flex-col items-center p-6 md:p-12 pt-28 md:pt-36 bg-slate-50 overflow-y-auto">
       <div className="w-full max-w-5xl space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
         {/* Hero */}
-        <div className="text-center space-y-8 max-w-3xl mx-auto">
-          <div className="space-y-4">
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight text-slate-800 leading-[1.1]">
+        <section className="pb-12 border-b border-slate-200/50">
+          <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
+            {l.heroEyebrow && (
+              <span className="text-[11px] font-black uppercase tracking-[0.3em] text-indigo-500 mb-4">
+                {l.heroEyebrow}
+              </span>
+            )}
+            <h1 className="text-4xl md:text-6xl font-black text-slate-800 leading-[1.1] tracking-tight mb-6 max-w-4xl text-center">
               {/* The tagline's line break applies from md up; on phones the text wraps by itself */}
-              {(l.heroTagline || '').split('\n').map((line, i) => (
+              {(l.heroTagline || '').split('\n').map((line, i, arr) => (
                 <React.Fragment key={i}>
                   {i > 0 && <>{' '}<br className="hidden md:block" /></>}
-                  {line}
+                  {i === arr.length - 1 && arr.length > 1 ? (
+                    <span className="text-indigo-ink">{line}</span>
+                  ) : (
+                    line
+                  )}
                 </React.Fragment>
               ))}
             </h1>
-            <p className="text-lg md:text-xl text-slate-500 font-medium max-w-2xl mx-auto leading-relaxed whitespace-pre-line">
+            <p className="text-lg md:text-xl text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed whitespace-pre-line">
               {l.heroSubtitle}
             </p>
-          </div>
 
-          {/* Output showcase - Matching Cloud's Tag system */}
-          <div className="pt-2 flex flex-col items-center gap-6">
-            <div className="flex flex-col items-center gap-3">
-              <div className="flex flex-wrap justify-center items-center gap-3">
-                <Tag label="OGC API" color={SERVICE_COLORS.OAPIF} icon={SERVICE_ICONS.OAPIF} />
-                <Tag label="Vector Tiles" color={SERVICE_COLORS.Tiles} icon={SERVICE_ICONS.Tiles} />
-                <Tag label="WMS" color={SERVICE_COLORS.WMS} icon={SERVICE_ICONS.WMS} />
-                <Tag label="STAC" color={SERVICE_COLORS.STAC} icon={SERVICE_ICONS.STAC} />
-                <Tag label="Cloud Optimized" color={SERVICE_COLORS.CloudOptimized} icon={SERVICE_ICONS.CloudOptimized} />
-              </div>
-              <div className="flex flex-wrap justify-center items-center gap-3">
-                <Tag label="Docker" color="bg-slate-100 text-slate-500" icon={Server} />
-                <Tag label="CI/CD" color="bg-slate-100 text-slate-500" icon={GitBranch} />
-                <Tag label="OpenAPI" color="bg-violet-50 text-violet-600" icon={Code2} />
-              </div>
+            <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 w-full sm:w-auto px-4 sm:px-0">
+              <button
+                type="button"
+                disabled={isParsing}
+                onClick={() => !isParsing && fileInputRef.current?.click()}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 text-white px-8 py-4 text-[13px] font-black uppercase tracking-[0.2em] hover:bg-indigo-700 shadow-xl shadow-indigo-200/60 transition-all group cursor-pointer disabled:opacity-50 w-full sm:w-auto"
+              >
+                {l.heroCtaOpen || 'Open GeoPackage'}
+                <MoveRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button
+                type="button"
+                disabled={isParsing}
+                onClick={onTrySample}
+                className="flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-white border-2 border-slate-200 text-slate-600 text-[13px] font-black uppercase tracking-[0.2em] hover:border-indigo-300 hover:text-indigo-ink transition-all cursor-pointer disabled:opacity-50 w-full sm:w-auto"
+              >
+                {l.heroCtaSample || 'Try the sample'} →
+              </button>
             </div>
-            <p className="text-[10px] text-slate-400 font-black uppercase tracking-[0.3em]">
-              {l.heroOutputLabel}
+
+            <p className="text-xs text-slate-400 text-center">
+              {l.heroCloudPrompt || "Rather not run servers?"}{' '}
+              <a
+                href="https://waystones.cloud/?utm_source=waystones-app&utm_medium=hero"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-slate-500 hover:text-indigo-ink transition-colors"
+              >
+                {l.heroCloudLink || 'Publish on Waystones Cloud →'}
+              </a>
             </p>
           </div>
-        </div>
+        </section>
 
         {/* Three paths: Asymmetric 2-column layout */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
 
           {/* Path 1: Publish data (Left column - wider) */}
-          <div className="md:col-span-3 group relative bg-white rounded-[40px] border border-slate-200 hover:border-emerald-400 p-8 md:p-12 flex flex-col gap-8 transition-all duration-500 hover:shadow-2xl hover:shadow-emerald-100/50">
+          <div className="md:col-span-3 group relative bg-white rounded-[40px] border border-slate-200 hover:border-indigo-400 p-8 md:p-12 flex flex-col gap-8 transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-100/50">
             <div className="flex items-center gap-5">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform duration-500">
+              <div className="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-ink group-hover:scale-110 transition-transform duration-500">
                 <Rocket size={32} />
               </div>
               <div>
@@ -128,24 +148,24 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
               onDrop={handleDrop}
               onClick={() => !isParsing && fileInputRef.current?.click()}
               className={`relative cursor-pointer rounded-[32px] border-2 border-dashed p-12 flex flex-1 flex-col items-center justify-center gap-4 transition-all duration-500 ${isParsing
-                  ? 'border-emerald-300 bg-emerald-50'
+                  ? 'border-indigo-300 bg-indigo-50'
                   : isDragOver
-                    ? 'border-emerald-500 bg-emerald-50 scale-[1.02]'
-                    : 'border-slate-100 bg-slate-50/50 hover:border-emerald-200 hover:bg-emerald-50/30'
+                    ? 'border-indigo-500 bg-indigo-50 scale-[1.02]'
+                    : 'border-slate-100 bg-slate-50/50 hover:border-indigo-200 hover:bg-indigo-50/30'
                 }`}
             >
               {isParsing ? (
                 <div className="flex flex-col items-center gap-3">
-                  <Loader2 size={40} className="text-emerald-500 animate-spin" />
-                  <span className="text-sm font-bold text-emerald-600">{l.parsing}</span>
+                  <Loader2 size={40} className="text-indigo-500 animate-spin" />
+                  <span className="text-sm font-bold text-indigo-ink">{l.parsing}</span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-3">
-                  <div className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-300 group-hover:text-emerald-400 transition-colors">
+                  <div className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-300 group-hover:text-indigo-400 transition-colors">
                     <Package size={32} />
                   </div>
                   <span className="text-base font-bold text-slate-500">{l.publishDropHint}</span>
-                  <span className="px-4 py-1.5 rounded-full bg-emerald-100 text-[10px] font-black text-emerald-600 uppercase tracking-widest">{l.publishBrowse}</span>
+                  <span className="px-4 py-1.5 rounded-full bg-indigo-50 text-[10px] font-black text-indigo-ink uppercase tracking-widest">{l.publishBrowse}</span>
                 </div>
               )}
             </div>
@@ -156,7 +176,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
               disabled={isParsing}
               className="-mt-2 flex flex-col items-center gap-0.5 text-center disabled:opacity-50"
             >
-              <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-600 hover:text-emerald-500">
+              <span className="inline-flex items-center gap-1 text-sm font-bold text-indigo-ink hover:text-indigo-500">
                 {l.trySample} <ArrowRight size={14} />
               </span>
               <span className="text-[11px] text-slate-400 font-medium">{l.trySampleNote}</span>
@@ -265,6 +285,23 @@ const LandingScreen: React.FC<LandingScreenProps> = ({
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Output showcase - Matching Cloud's Tag system below the main fold */}
+        <div className="pt-2 flex flex-col items-center gap-4">
+          <div className="flex flex-wrap justify-center items-center gap-3">
+            <Tag label="OGC API" color={SERVICE_COLORS.OAPIF} icon={SERVICE_ICONS.OAPIF} />
+            <Tag label="Vector Tiles" color={SERVICE_COLORS.Tiles} icon={SERVICE_ICONS.Tiles} />
+            <Tag label="WMS" color={SERVICE_COLORS.WMS} icon={SERVICE_ICONS.WMS} />
+            <Tag label="STAC" color={SERVICE_COLORS.STAC} icon={SERVICE_ICONS.STAC} />
+            <Tag label="Cloud Optimized" color={SERVICE_COLORS.CloudOptimized} icon={SERVICE_ICONS.CloudOptimized} />
+            <Tag label="Docker" color="bg-slate-100 text-slate-500" icon={Server} />
+            <Tag label="CI/CD" color="bg-slate-100 text-slate-500" icon={GitBranch} />
+            <Tag label="OpenAPI" color="bg-violet-50 text-violet-600" icon={Code2} />
+          </div>
+          <p className="text-[10px] text-slate-400 font-black uppercase tracking-[0.3em]">
+            {l.heroOutputLabel}
+          </p>
         </div>
 
         {/* Existing models */}
