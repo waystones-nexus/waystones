@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { HelpCircle, Sparkles, X, Activity, Check, AlertTriangle, Github, ChevronDown, BookOpen, Cloud } from 'lucide-react';
+import { HelpCircle, Sparkles, X, Activity, Check, AlertTriangle, Github, ChevronDown } from 'lucide-react';
 import { Language } from '../types';
 import { AiProvider, getProvider, setProvider, getApiKey, saveApiKey, clearApiKey, getTrialUsesLeft, SUPPORTED_LANGUAGES } from '../utils/aiService';
 import { useAiStatus } from '../hooks/useAiStatus';
@@ -73,9 +73,9 @@ const Header: React.FC<{
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-20 bg-white/80 backdrop-blur-md border-b border-slate-100 z-50 px-4 md:px-12 flex items-center justify-between">
-      <button onClick={onHome} className="flex items-center gap-4 hover:opacity-80 transition-opacity text-left group cursor-pointer">
-        <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl md:rounded-2xl flex items-center justify-center shrink-0 overflow-hidden group-hover:scale-105 transition-transform duration-300">
+    <header className="fixed top-0 left-0 right-0 h-20 bg-slate-50/80 backdrop-blur-md border-b border-slate-100 z-50 px-4 sm:px-6 md:px-12 flex items-center justify-between">
+      <button onClick={onHome} className="flex items-center gap-2 sm:gap-4 hover:opacity-80 transition-opacity text-left group cursor-pointer">
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden group-hover:scale-105 transition-transform duration-300">
           <svg width="100%" height="100%" viewBox="0 0 200 200">
             {/* Same SVG content as before */}
             <defs>
@@ -155,37 +155,42 @@ const Header: React.FC<{
           </svg>
         </div>
         <div className="flex flex-col text-left">
-          <span className="text-xl font-black text-slate-800 tracking-tighter leading-none">{t.appTitle}</span>
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mt-1.5 leading-none">
+          <div className="flex items-center gap-2">
+            <span className="text-lg sm:text-xl font-black text-slate-800 tracking-tighter leading-none">{t.appTitle}</span>
+            <span className="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.2em] text-indigo-500">
+              Designer
+            </span>
+          </div>
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mt-1 sm:mt-1.5 leading-none hidden sm:block">
             {t.appSubtitle}
           </span>
         </div>
       </button>
 
-      <div className="flex items-center gap-1 md:gap-3 shrink-0">
-
-        {/* AI settings button */}
-        <div className="relative" ref={panelRef}>
-          <button
-            onClick={handleAiButtonClick}
-            title={aiStatus.hasKey ? `AI: ${aiStatus.provider}` : 'AI settings - click to configure'}
-            className={`p-2.5 md:p-3.5 rounded-2xl transition-all flex items-center gap-2 border border-transparent ${getAiStatusColor() === 'text-slate-300 hover:text-slate-500 hover:bg-slate-50' ? 'text-slate-400 border-slate-100 hover:border-slate-200' : getAiStatusColor()}`}
-          >
-            {getAiStatusIcon()}
-            {aiStatus.hasKey && (
-              <span className="hidden md:block text-[11px] font-black uppercase tracking-[0.2em] pl-1">
-                {aiStatus.provider}
-              </span>
-            )}
-            {aiStatus.hasDefaultKey && !getApiKey() && aiStatus.trialUsesLeft > 0 && (
-              <span className="hidden md:block text-[10px] font-black uppercase bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-lg ml-1">
-                {aiStatus.trialUsesLeft} {t.ai?.left || 'LEFT'}
-              </span>
-            )}
-            {aiStatus.isActive && (
-              <div className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-indigo-600 rounded-full animate-pulse border-2 border-white" />
-            )}
-          </button>
+      <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+        <div className="flex items-center gap-4 md:gap-6 sm:border-r sm:border-slate-100 sm:pr-6">
+          {/* AI settings button */}
+          <div className="relative" ref={panelRef}>
+            <button
+              onClick={handleAiButtonClick}
+              title={aiStatus.hasKey ? `AI: ${aiStatus.provider}` : 'AI settings - click to configure'}
+              className={`p-2 rounded-xl transition-all flex items-center gap-1.5 border border-transparent ${getAiStatusColor() === 'text-slate-300 hover:text-slate-500 hover:bg-slate-50' ? 'text-slate-400 hover:text-indigo-ink hover:bg-indigo-50/50' : getAiStatusColor()}`}
+            >
+              {getAiStatusIcon()}
+              {aiStatus.hasKey && (
+                <span className="hidden md:block text-[11px] font-black uppercase tracking-[0.2em]">
+                  {aiStatus.provider}
+                </span>
+              )}
+              {aiStatus.hasDefaultKey && !getApiKey() && aiStatus.trialUsesLeft > 0 && (
+                <span className="hidden md:block text-[10px] font-black uppercase bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-lg">
+                  {aiStatus.trialUsesLeft} {t.ai?.left || 'LEFT'}
+                </span>
+              )}
+              {aiStatus.isActive && (
+                <div className="absolute top-1 right-1 w-2 h-2 bg-indigo-600 rounded-full animate-pulse border-2 border-white" />
+              )}
+            </button>
 
           {showAiPanel && (
             <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[calc(100%+8px)] sm:top-full mt-2 w-auto sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 z-[300] animate-in zoom-in-95 slide-in-from-top-1 duration-150">
@@ -277,42 +282,55 @@ const Header: React.FC<{
               </div>
             </div>
           )}
-        </div>
+          </div>
 
-        <div className="flex items-center gap-1 md:gap-2">
-          <a
-            href="https://waystones.cloud/?utm_source=waystones-app&utm_medium=header"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Waystones Cloud - managed hosting, free to start"
-            className="hidden lg:flex items-center gap-2 px-4 py-2.5 md:py-3 rounded-2xl text-[11px] font-black uppercase tracking-[0.15em] text-indigo-ink hover:bg-indigo-50/50 border border-indigo-100 hover:border-indigo-200 transition-all shrink-0"
-          >
-            <Cloud size={16} />
-            Deploy on Cloud
-          </a>
-          <a
-            href="https://waystones.cloud/docs/designer/overview"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Documentation"
-            className="hidden md:flex p-2.5 md:p-3.5 rounded-2xl text-slate-400 hover:text-indigo-ink hover:bg-indigo-50/50 border border-transparent hover:border-indigo-100 transition-all shrink-0"
-          >
-            <BookOpen size={20} className="md:w-[24px] md:h-[24px]" />
-          </a>
           <a
             href="https://github.com/waystones-nexus/waystones"
             target="_blank"
             rel="noopener noreferrer"
             title="GitHub - View Source Code"
-            className="hidden md:flex p-2.5 md:p-3.5 rounded-2xl text-slate-400 hover:text-indigo-ink hover:bg-indigo-50/50 border border-transparent hover:border-indigo-100 transition-all shrink-0"
+            className="hidden sm:flex text-slate-300 hover:text-slate-800 transition-colors"
           >
-            <Github size={20} className="md:w-[24px] md:h-[24px]" />
+            <Github size={20} />
           </a>
 
-          <button aria-label="Hjelp" onClick={onShowGuide} className="p-2.5 md:p-3.5 rounded-2xl text-slate-400 hover:text-indigo-ink hover:bg-indigo-50/50 border border-transparent hover:border-indigo-100 transition-all shrink-0">
-            <HelpCircle size={20} className="md:w-[24px] md:h-[24px]" />
+          <a
+            href="https://waystones.cloud/docs/designer/overview"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-ink transition-colors hidden md:block"
+          >
+            {t.landing?.headerDocs || 'Docs'}
+          </a>
+
+          <button
+            type="button"
+            aria-label={t.landing?.headerGuide || 'Guide'}
+            onClick={onShowGuide}
+            className="hidden sm:block text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-indigo-ink transition-colors cursor-pointer"
+          >
+            {t.landing?.headerGuide || 'Guide'}
+          </button>
+
+          <button
+            type="button"
+            aria-label={t.landing?.headerGuide || 'Guide'}
+            onClick={onShowGuide}
+            className="sm:hidden p-2 rounded-xl text-slate-400 hover:text-indigo-ink hover:bg-indigo-50/50 transition-all"
+          >
+            <HelpCircle size={20} />
           </button>
         </div>
+
+        <a
+          href="https://waystones.cloud/?utm_source=waystones-app&utm_medium=header"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Waystones Cloud - managed hosting, free to start"
+          className="hidden sm:inline-flex items-center text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl bg-indigo-600 text-white px-5 py-2.5 hover:bg-indigo-700 shadow-lg shadow-indigo-200/60 transition-all shrink-0"
+        >
+          {t.landing?.headerCloud || 'Cloud'}
+        </a>
 
         {/* Quest Docked Icon */}
         <AnimatePresence>
