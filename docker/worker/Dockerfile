@@ -30,7 +30,9 @@ RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awsc
     && /tmp/aws/install \
     && rm -rf /tmp/awscliv2.zip /tmp/aws
 
-RUN pip install --no-cache-dir duckdb requests boto3 fastapi uvicorn
+# duckdb is pinned: 2.0 made geometry_always_xy mandatory and broke STAC generation.
+# When bumping it, also bump requirements-test.txt and docker/railway/Dockerfile.qgis.
+RUN pip install --no-cache-dir duckdb==1.5.6 requests boto3 fastapi uvicorn
 
 ENV DUCKDB_EXTENSION_DIRECTORY=/duckdb-extensions
 RUN mkdir -p /duckdb-extensions && chmod 777 /duckdb-extensions

@@ -7,9 +7,12 @@ from pathlib import Path
 WORKER_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKER_DIR))
 
-# Stub duckdb — imported at module level in duckdb-stac-generator.py
-duckdb_stub = types.ModuleType("duckdb")
-sys.modules.setdefault("duckdb", duckdb_stub)
+# duckdb is imported at module level in duckdb-stac-generator.py. Use the real one when it is
+# installed (it is in CI, pinned to the image's version); otherwise stub it.
+try:
+    import duckdb  # noqa: F401
+except ImportError:
+    sys.modules.setdefault("duckdb", types.ModuleType("duckdb"))
 
 # Stub boto3 / botocore
 for _mod in ("boto3", "botocore", "botocore.config"):

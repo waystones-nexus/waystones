@@ -186,6 +186,15 @@ def partition_key(cols, raw_values):
     return PartitionInfo(p_safe, safe_keys, folder_path, where_clauses)
 
 
+def detect_source_srid(col_type):
+    """
+    Read the numeric CRS code from a DuckDB geometry column type, or 0 if it has none.
+    DuckDB 1.5+ quotes the CRS: GEOMETRY('EPSG:25833'). Older forms: GEOMETRY(EPSG:25833), POINT(4326).
+    """
+    m = re.search(r"(\d+)'?\)$", col_type or "")
+    return int(m.group(1)) if m else 0
+
+
 def safe_transform_expr(geom_col, target_crs, source_srid=0):
     """
     Wrap ST_Transform in a safe way.
@@ -532,6 +541,9 @@ def main():
     con.execute("SET extension_directory='/duckdb-extensions'")
     con.execute("LOAD spatial;")
     con.execute("LOAD httpfs;")
+    # Always lon/lat (x, y). DuckDB 2.0 refuses ST_Transform until this is set, and
+    # without it 1.x returns lat/lon for EPSG:4326, which would swap the exports' axes.
+    con.execute("SET geometry_always_xy = true;")
     con.execute("SET allow_asterisks_in_http_paths = true;")
 
     # ── 3. CONFIGURE DUCKDB S3 SECRET FOR R2 ─────────────────────────────────
@@ -745,21 +757,11 @@ def main():
             layer_geom_col = 'geom'
             logging.warning(f"Could not detect geometry column for '{layer_name}', assuming 'geom'")
 
-        # Detect source SRID from the column type (e.g. "GEOMETRY(EPSG:4326)")
-        source_srid = 0
-        if col_type != "unknown":
-            # DuckDB types look like: GEOMETRY, GEOMETRY(EPSG:4326), POINT(4326), etc.
-            if '(' in col_type:
-                try:
-                    # Extract the numeric part (handles both "EPSG:4326" and "4326")
-                    m = re.search(r'[:]?(\d+)\)', col_type)
-                    if m:
-                        source_srid = int(m.group(1))
-                        logging.info(f"Detected SRID {source_srid} for '{layer_name}' via type inspection")
-                except:
-                    pass
-
-        if source_srid == 0:
+        # Detect source SRID from the column type (e.g. "GEOMETRY('EPSG:4326')")
+        source_srid = detect_source_srid(col_type)
+        if source_srid:
+            logging.info(f"Detected SRID {source_srid} for '{layer_name}' via type inspection")
+        else:
             logging.info(f"No SRID detected for '{layer_name}' type ({col_type}); will use target SRID as fallback.")
 
         # Resolve requested columns and check which ones exist in this layer's schema
