@@ -189,6 +189,29 @@ def partition_key(cols, raw_values):
     return PartitionInfo(p_safe, safe_keys, folder_path, where_clauses)
 
 
+STAC_FILE_EXT  = "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+STAC_TABLE_EXT = "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+
+
+def partition_label(value):
+    """A partition value as people read it: 'Møre og Romsdal', not the folder name 'møre_og_romsdal'."""
+    return str(value)
+
+
+def item_title(layer_title, p_safe):
+    """'<layer> — <value> / <value>' for a partition; just the layer's title when there is none."""
+    values = [partition_label(v) for v in p_safe]
+    return f"{layer_title} — {' / '.join(values)}" if values else layer_title
+
+
+def count_rows(con, query_with_key, where_clauses):
+    """Number of features in one partition."""
+    return con.execute(
+        f"SELECT COUNT(*) FROM ({query_with_key}) AS _count"
+        f"{f' WHERE {where_clauses}' if where_clauses else ''}"
+    ).fetchone()[0]
+
+
 def detect_source_srid(col_type):
     """
     Read the numeric CRS code from a DuckDB geometry column type, or 0 if it has none.
@@ -234,8 +257,11 @@ def build_gdal_select(layer_schema, geom_col, model_crs, partition_cols, source_
 
 def export_gdal_partition(fmt, con, query_with_key, partitions, partition_cols,
                           layer_name, layer_names, layer_schema, layer_geom_col,
-                          model_crs, out_dir, staging_dir, source_srid=0):
-    """Export all partitions of a single layer to a GDAL vector format (flatgeobuf or gpkg)."""
+                          model_crs, out_dir, staging_dir, source_srid=0, sizes=None):
+    """Export all partitions of a single layer to a GDAL vector format (flatgeobuf or gpkg).
+
+    `sizes`, when given, is filled with the written file's bytes, keyed (fmt, layer, safe_keys).
+    """
     driver, ext, subdir = _GDAL_FMT[fmt]
     _, select_expr = build_gdal_select(layer_schema, layer_geom_col, model_crs, partition_cols, source_srid=source_srid)
     multi_layer = len(layer_names) > 1
@@ -265,6 +291,8 @@ def export_gdal_partition(fmt, con, query_with_key, partitions, partition_cols,
         path_parts.append(f"{layer_name}{ext}")
         rel_path = "/".join(path_parts)
 
+        if sizes is not None:
+            sizes[(fmt, layer_name, tuple(pi.safe_keys))] = os.path.getsize(local_path)
         stage_or_copy(local_path, rel_path, out_dir, staging_dir, log_label=fmt)
 
 
@@ -334,7 +362,8 @@ def build_stac_hierarchy(items, partition_cols, out_dir, catalog_meta, staging_d
                 cat_keywords    = lm.get("keywords", [])
                 cat_type        = "Collection"
             else:
-                cat_title       = key_val
+                # The value as it is in the data, not the folder name made from it
+                cat_title       = partition_label(group[0]["keys"][depth])
                 cat_description = ""
                 cat_keywords    = []
                 cat_type        = "Catalog"
@@ -672,6 +701,7 @@ def main():
     # ── 6. PROCESS EACH LAYER ────────────────────────────────────────────────
     formats_to_run = ["flatgeobuf", "parquet", "gpkg"] if args.format == "all" else [args.format]
     all_items = []       # Collect items from all layers for STAC
+    file_sizes = {}      # (format, layer, safe_keys) -> bytes, for the items' file:size
     all_geom_types = []  # Collect geometry types for Collection summaries
     all_keywords = list(dataset_keywords)  # Collect all keywords across layers
 
@@ -831,13 +861,14 @@ def main():
                     path_parts.append(f"{layer_name}.parquet")
                     rel_path = "/".join(path_parts)
 
+                    file_sizes[("parquet", layer_name, tuple(pi.safe_keys))] = os.path.getsize(local_path)
                     stage_or_copy(local_path, rel_path, out_dir, staging_dir, log_label="parquet")
 
             elif fmt in _GDAL_FMT:
                 export_gdal_partition(
                     fmt, con, query_with_key, partitions, partition_cols,
                     layer_name, layer_names, layer_schema, layer_geom_col,
-                    model_crs, out_dir, staging_dir, source_srid=source_srid
+                    model_crs, out_dir, staging_dir, source_srid=source_srid, sizes=file_sizes
                 )
 
         # ── 6b. BUILD STAC ITEMS FOR THIS LAYER ─────────────────────────────
@@ -880,8 +911,15 @@ def main():
 
             # Include layer name in item ID to avoid collisions across layers
             item_id = f"partition-{layer_name}-{'-'.join(pi.safe_keys)}" if len(layer_names) > 1 else f"partition-{'-'.join(pi.safe_keys)}"
+            try:
+                row_count = count_rows(con, query_with_key, pi.where_clauses)
+            except Exception as e:
+                logging.warning(f"Could not count features for partition {p}: {e}")
+                row_count = None
+
             item = {
                 "stac_version": "1.0.0",
+                "stac_extensions": [STAC_TABLE_EXT, STAC_FILE_EXT],
                 "type":         "Feature",
                 "id":           item_id,
                 "bbox":         [minx, miny, maxx, maxy],
@@ -891,7 +929,8 @@ def main():
                 },
                 "properties": {
                     "datetime":     datetime.now(timezone.utc).isoformat(),
-                    "title":        layer_title,
+                    "title":        item_title(layer_title, pi.p_safe if partition_cols else []),
+                    **({"table:row_count": row_count}          if row_count is not None else {}),
                     **({"description":   layer_description}   if layer_description   else {}),
                     **({"keywords":      layer_keywords}       if layer_keywords       else {}),
                     **({"license":       dataset_license}      if dataset_license      else {}),
@@ -929,7 +968,9 @@ def main():
                     "href":  fgb_asset_path,
                     "type":  "application/vnd.flatgeobuf",
                     "title": "FlatGeobuf",
-                    "roles": ["data"]
+                    "roles": ["data"],
+                    **({"file:size": file_sizes[("flatgeobuf", layer_name, tuple(pi.safe_keys))]}
+                       if ("flatgeobuf", layer_name, tuple(pi.safe_keys)) in file_sizes else {})
                 }
             if "parquet" in formats_to_run:
                 path_parts = ["../parquet"]
@@ -944,7 +985,9 @@ def main():
                     "href":  parquet_path,
                     "type":  "application/vnd.apache.parquet",
                     "title": "Parquet",
-                    "roles": ["data"]
+                    "roles": ["data"],
+                    **({"file:size": file_sizes[("parquet", layer_name, tuple(pi.safe_keys))]}
+                       if ("parquet", layer_name, tuple(pi.safe_keys)) in file_sizes else {})
                 }
             if "gpkg" in formats_to_run:
                 path_parts = ["../gpkg"]
@@ -959,7 +1002,9 @@ def main():
                     "href":  gpkg_asset_path,
                     "type":  "application/geopackage+sqlite3",
                     "title": "GeoPackage",
-                    "roles": ["data"]
+                    "roles": ["data"],
+                    **({"file:size": file_sizes[("gpkg", layer_name, tuple(pi.safe_keys))]}
+                       if ("gpkg", layer_name, tuple(pi.safe_keys)) in file_sizes else {})
                 }
 
             layer_meta = {
