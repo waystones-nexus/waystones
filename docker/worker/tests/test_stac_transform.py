@@ -56,3 +56,18 @@ def test_export_is_lon_lat(con, tmp_path, srs, x, y, fmt):
     lon, lat = con.execute(f"SELECT ST_X(geom), ST_Y(geom) FROM st_read('{out}')").fetchone()
     assert lon == pytest.approx(10.7427, abs=1e-3)
     assert lat == pytest.approx(59.9096, abs=1e-3)
+
+
+@pytest.mark.parametrize("fmt,rows", [("flatgeobuf", 1), ("gpkg", 2)])
+def test_export_survives_null_geometry(con, tmp_path, monkeypatch, fmt, rows):
+    """A row without geometry once failed the whole job (FlatGeobuf's spatial index)."""
+    monkeypatch.setattr(stac, "stage_or_copy", lambda *a, **k: None)
+    monkeypatch.setattr(stac, "PARTITION_TMP_DIR", tmp_path.as_posix())
+    query = ("SELECT 'a' AS name, ST_Point(10.7427, 59.9096) AS geom "
+             "UNION ALL SELECT 'b', NULL::GEOMETRY")
+    schema = con.execute(f"DESCRIBE {query}").fetchall()
+    driver, ext, _ = stac._GDAL_FMT[fmt]
+    stac.export_gdal_partition(fmt, con, query, [()], [], "layer", ["layer"], schema, "geom",
+                               "EPSG:4326", str(tmp_path), None, source_srid=0)
+    out = f"{tmp_path.as_posix()}/partition_{ext}"
+    assert con.execute(f"SELECT count(*) FROM st_read('{out}')").fetchone()[0] == rows
