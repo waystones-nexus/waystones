@@ -23,6 +23,9 @@ GEOM_TYPES: frozenset = frozenset({
 
 PartitionInfo = namedtuple('PartitionInfo', ['p_safe', 'safe_keys', 'folder_path', 'where_clauses'])
 
+# Where partition files are written before staging (tests point it elsewhere).
+PARTITION_TMP_DIR = "/tmp"
+
 _GDAL_FMT = {
     'flatgeobuf': ('FlatGeobuf', '.fgb',  'flatgeobuf'),
     'gpkg':       ('GPKG',       '.gpkg', 'gpkg'),
@@ -239,13 +242,18 @@ def export_gdal_partition(fmt, con, query_with_key, partitions, partition_cols,
 
     for p in partitions:
         pi = partition_key(partition_cols, p)
-        local_path = f"/tmp/partition_{'-'.join(pi.safe_keys)}{ext}"
+        local_path = f"{PARTITION_TMP_DIR}/partition_{'-'.join(pi.safe_keys)}{ext}"
         logging.info(f"Writing {fmt} to {local_path}...")
+        conditions = [pi.where_clauses] if pi.where_clauses else []
+        if fmt == "flatgeobuf":
+            # GDAL's FlatGeobuf driver refuses NULL geometries when it builds the spatial
+            # index, and one such row failed the whole job. GeoPackage keeps them.
+            conditions.append(f'"{layer_geom_col}" IS NOT NULL')
         con.execute(f"""
             COPY (
                 SELECT {select_expr}
                 FROM ({query_with_key}) AS _src
-                {f"WHERE {pi.where_clauses}" if pi.where_clauses else ""}
+                {f"WHERE {' AND '.join(conditions)}" if conditions else ""}
             ) TO '{local_path}' WITH (FORMAT GDAL, DRIVER '{driver}')
         """)
 
