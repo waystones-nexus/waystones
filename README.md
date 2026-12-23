@@ -210,12 +210,12 @@ Contributions are welcome! To ensure clear ownership, all contributors must agre
 
 1. **Sign the CLA**: Please read our [CLA](CLA.md) before submitting a pull request.
 2. [Open an issue](../../issues) to discuss significant changes first.
-2. Follow the existing code style and patterns.
-3. Test your changes locally with `npm run dev` and `npm run lint`.
+3. Follow the existing code style and patterns.
+4. Test your changes locally with `npm run dev` and `npm run lint`.
 
 ---
 
 ## ⚖️ License
-Waystones is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. 
+Waystones is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. Copyright © 2026 Waystones AS.
 
 Contributions are subject to our [Contributor License Agreement (CLA)](CLA.md).
